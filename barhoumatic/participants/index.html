@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0d12">
+<title>My Barhams · Barhoumatic Event IV</title>
+<link rel="stylesheet" href="/barhoumatic/bh.css">
+</head>
+<body>
+<main>
+  <header class="top"><a href="/barhoumatic/">← Barhoumatic</a><button id="logout" class="hidden" type="button">Log out</button></header>
+
+  <!-- login -->
+  <section id="loginBox">
+    <h1>Participant <span>login</span></h1>
+    <p class="sub">Use the Player ID and password your organiser gave you.</p>
+    <form id="loginForm" class="card" autocomplete="on">
+      <label for="pid">Player ID</label>
+      <input id="pid" name="username" autocomplete="username" placeholder="M001" autocapitalize="characters" required maxlength="4">
+      <label for="pin">Password</label>
+      <input id="pin" name="password" type="password" autocomplete="current-password" inputmode="numeric" placeholder="6 digits" required maxlength="6">
+      <p id="loginMsg" class="msg err hidden" style="margin-top:12px"></p>
+      <button class="btn primary" style="margin-top:14px" id="loginBtn">Log in</button>
+    </form>
+  </section>
+
+  <!-- my screen -->
+  <section id="meBox" class="hidden">
+    <div>
+      <p class="sub" id="meId"></p>
+      <h1 id="meName"></h1>
+      <p style="margin:6px 0 0"><span id="meCamp" class="pill"></span> <span class="muted" id="meTeam"></span></p>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <p class="muted">My Barhams</p>
+      <div class="big" id="meBarhams">–</div>
+      <p class="muted" id="meBarhamsNote" style="margin-top:6px"></p>
+    </div>
+
+    <div class="grid2" style="margin-top:12px">
+      <div class="stat"><span class="muted">Team points</span><b id="mePoints">–</b></div>
+      <div class="stat"><span class="muted">Team rank</span><b id="meRank">–</b></div>
+    </div>
+    <div class="grid2" style="margin-top:8px">
+      <div class="stat"><span class="muted">MaZoo total</span><b id="campM">–</b></div>
+      <div class="stat"><span class="muted">WiSoo total</span><b id="campW">–</b></div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h2>My Barhams history</h2>
+      <ul class="hist" id="histB"><li><span class="muted">Nothing yet</span><span></span></li></ul>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>My team's points</h2>
+      <ul class="hist" id="histP"><li><span class="muted">No points yet</span><span></span></li></ul>
+    </div>
+
+    <button class="btn" id="refresh" style="margin-top:12px">↻ Refresh</button>
+    <p class="muted" id="updated" style="text-align:center;margin-top:6px"></p>
+  </section>
+
+  <footer>You can only see your own account.</footer>
+</main>
+<script src="/barhoumatic/bh.js"></script>
+<script>
+(function () {
+  var $ = BH.$, KEY = 'bh_player', timer = null;
+
+  function render(me) {
+    $('meId').textContent = me.id;
+    $('meName').textContent = me.name;
+    var camp = $('meCamp'); camp.textContent = me.camp || 'No camp yet'; camp.className = 'pill ' + (me.camp || 'none');
+    $('meTeam').textContent = me.team;
+    $('meBarhams').textContent = me.barhams;
+    $('meBarhamsNote').textContent = 'Started with ' + me.opening + (me.added ? ' · +' + me.added + ' added' : '') + (me.spent ? ' · ' + me.spent + ' spent' : '');
+    $('mePoints').textContent = me.teamPoints;
+    $('meRank').textContent = '#' + me.rank + ' of ' + me.teamsTotal;
+    $('campM').textContent = (me.camps && me.camps.MaZoo) || 0;
+    $('campW').textContent = (me.camps && me.camps.WiSoo) || 0;
+    $('histB').innerHTML = (me.history || []).length ? me.history.map(function (h) {
+      var tm = (String(h.time).match(/\d{1,2}:\d{2}/) || [''])[0];
+      return '<li><span>' + BH.esc(tm) + ' · ' + BH.esc(h.item) + '</span><span class="' + (h.amount < 0 ? 'minus' : 'plus') + '">' + (h.amount > 0 ? '+' : '') + h.amount + '</span></li>';
+    }).join('') : '<li><span class="muted">Nothing yet</span><span></span></li>';
+    $('histP').innerHTML = (me.pointsHistory || []).length ? me.pointsHistory.map(function (h) {
+      return '<li><span>' + BH.esc(h.time) + ' · ' + BH.esc(String(h.game).replace(/^Points: /, '')) + '</span><span class="plus">+' + h.points + '</span></li>';
+    }).join('') : '<li><span class="muted">No points yet</span><span></span></li>';
+    $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    BH.show('loginBox', false); BH.show('meBox', true); BH.show('logout', true);
+  }
+
+  function logout() { BH.store(KEY, null); clearInterval(timer); BH.show('meBox', false); BH.show('logout', false); BH.show('loginBox', true); }
+
+  function refresh() {
+    var s = BH.store(KEY); if (!s) return logout();
+    $('refresh').disabled = true;
+    BH.api('player.me', { session: s.session }).then(function (r) {
+      $('refresh').disabled = false;
+      if (r.ok) render(r.me);
+      else if (r.code === 'SESSION_EXPIRED') logout();
+      else $('updated').textContent = BH.fmtErr(r);
+    });
+  }
+
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var id = $('pid').value.trim().toUpperCase(), pin = $('pin').value.trim();
+    BH.show('loginMsg', false);
+    if (!/^[MWX]\d{3}$/.test(id)) { $('loginMsg').textContent = 'Player ID looks like M001, W012 or X003.'; BH.show('loginMsg', true); return; }
+    if (!/^\d{6}$/.test(pin)) { $('loginMsg').textContent = 'The password is 6 digits.'; BH.show('loginMsg', true); return; }
+    $('loginBtn').disabled = true; $('loginBtn').textContent = 'Logging in…';
+    BH.api('player.login', { playerId: id, pin: pin }).then(function (r) {
+      $('loginBtn').disabled = false; $('loginBtn').textContent = 'Log in';
+      if (!r.ok) { $('loginMsg').textContent = BH.fmtErr(r); BH.show('loginMsg', true); return; }
+      BH.store(KEY, { session: r.session, id: id }); $('pin').value = '';
+      render(r.me); clearInterval(timer); timer = setInterval(refresh, 30000);
+    });
+  });
+  $('refresh').addEventListener('click', refresh);
+  $('logout').addEventListener('click', logout);
+  $('pid').addEventListener('input', function () { this.value = this.value.toUpperCase(); });
+
+  if (BH.store(KEY)) { refresh(); timer = setInterval(refresh, 30000); }
+})();
+</script>
+</body>
+</html>
