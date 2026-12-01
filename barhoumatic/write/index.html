@@ -41,6 +41,10 @@
         <button class="btn blue" id="nfcBtn" type="button">📶 Tap NFC</button>
         <button class="btn" id="qrBtn" type="button">📷 Scan QR</button>
       </div>
+      <div id="iosBox" class="hidden" style="margin-top:10px">
+        <button class="btn blue" id="iosBtn" type="button">📲 Write with iPhone (NFC Helper)</button>
+        <p class="muted" style="margin-top:6px">Needs the free app <a href="https://apps.apple.com/app/nfc-helper/id6472720100" target="_blank" rel="noopener">NFC Helper</a> (install once). Tap the button, hold the bracelet at the top of the iPhone, and you come back here linked.</p>
+      </div>
       <div id="scanBox" class="scanbox hidden" style="margin-top:10px"></div>
       <p id="nfcState" class="muted" style="margin-top:8px"></p>
       <details style="margin-top:6px"><summary class="muted">Type or paste the bracelet link instead</summary>
@@ -91,6 +95,7 @@
       players = r.participants.filter(function (p) { return p.status === 'ACTIVE'; });
       if (cur) cur = players.filter(function (p) { return p.id === cur.id; })[0] || null;
       if (!cur) pick(nextOpen(-1)); else renderList();
+      iosReturn();
     });
   }
   function linked(p) { return p.bracelet === 'VERIFIED'; }
@@ -153,7 +158,32 @@
   $('nfcBtn').addEventListener('click', function () { if (nfc.running()) nfc.stop(); else { qr.stop(); nfc.start(); } });
   $('qrBtn').addEventListener('click', function () { if (qr.running()) qr.stop(); else qr.start(); });
   $('manualBtn').addEventListener('click', function () { var c = BH.normCode($('manual').value); if (c) { $('manual').value = ''; onScan({ codes: [c], via: 'typed', raw: c }); } });
-  if (!BH.hasNFC) { BH.show('chipLbl', false); $('nfcBtn').disabled = true; $('nfcState').textContent = BH.isIOS ? 'iPhone can\'t read NFC from a website. Use 📷 Scan QR, or an Android phone for NFC.' : 'No Web NFC here. Use Android + Chrome for NFC, or 📷 Scan QR.'; }
+  if (!BH.hasNFC) {
+    BH.show('chipLbl', false);
+    if (BH.isIOS) { BH.show('nfcBtn', false); BH.show('iosBox', true); $('nfcState').textContent = ''; }
+    else { $('nfcBtn').disabled = true; $('nfcState').textContent = 'No Web NFC here. Use Android + Chrome for NFC, or 📷 Scan QR.'; }
+  }
+
+  /* ---------- iPhone: NFC Helper app writes our link on the chip, then calls this page back with the chip ID ---------- */
+  $('iosBtn').addEventListener('click', function () {
+    if (!cur) { alertMsg('warn', 'Choose a player first.'); return; }
+    var code = 'HB' + BH.rid().slice(0, 12);
+    var back = location.origin + '/barhoumatic/write/?L=' + cur.id + '.' + code;
+    BH.store('bh_ios_pending', { pid: cur.id, code: code, at: Date.now() });
+    BH.go('nfchelper://write?url=' + BH.TAP_URL + code + '&callback=' + back);
+  });
+  function iosReturn() {
+    var href = location.href, m = href.match(/[?&#]L=([MWX]\d{3})\.(HB[0-9a-f]{12})/);
+    if (!m) return;
+    history.replaceState(null, '', location.pathname);
+    var tag = (href.match(/tagid=([0-9A-Fa-f:\-]+)/) || [])[1];
+    var p = players.filter(function (x) { return x.id === m[1]; })[0];
+    if (!p) { alertMsg('err', 'Player ' + BH.esc(m[1]) + ' not found.'); return; }
+    var codes = [m[2]]; if (tag) codes.push(BH.serialCode(tag));
+    pick(p);
+    pending = { codes: codes, via: 'iPhone', player: p };
+    doLink(false);
+  }
 
   function writeChip(s) {
     if (s.via !== 'NFC' || !s.serial || !$('writeChip').checked) return;
@@ -195,6 +225,8 @@
       if (!r.ok) {
         if (r.code === 'SESSION_EXPIRED') return logout();
         if (r.code === 'NETWORK') return alertMsg('warn', 'No connection — not sure if it was saved. Scan the bracelet again; it will show who it belongs to.');
+        if (r.code === 'CODE_TAKEN' && !overwrite) return alertMsg('warn', '⚠️ ' + BH.esc(BH.fmtErr(r)),
+          '<div class="row" style="margin-top:8px"><button class="btn small red" id="moveBtn">Move it to ' + BH.esc(p.id) + '</button><button class="btn small" id="cancelBtn">Cancel</button></div>'), bindMove();
         return alertMsg('err', BH.esc(BH.fmtErr(r)));
       }
       p.bracelet = 'VERIFIED';
