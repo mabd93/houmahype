@@ -40,6 +40,23 @@
       <p class="muted" id="meBarhamsNote" style="margin-top:6px"></p>
     </div>
 
+    <div class="card" id="stCard" style="margin-top:12px">
+      <p class="muted" id="stRound">Stations</p>
+      <div class="grid2" style="margin-top:6px">
+        <div class="stat"><span class="muted" id="stNowLbl">Now</span><div class="station" id="stNow">–</div></div>
+        <div class="stat"><span class="muted" id="stNextLbl">Next</span><div class="station" id="stNext">–</div></div>
+      </div>
+    </div>
+
+    <div class="card" id="tlCard" style="margin-top:12px">
+      <p class="muted">Your team leader</p>
+      <div class="row" style="align-items:center;margin-top:4px">
+        <b id="tlName" style="font-size:19px">–</b>
+        <a class="btn small blue hidden" id="tlCall" style="flex:0 0 auto;width:auto" href="#">📞 Call</a>
+      </div>
+      <p class="muted" id="tlPhone" style="margin-top:4px"></p>
+    </div>
+
     <div class="grid2" style="margin-top:12px">
       <div class="stat"><span class="muted">Team points</span><b id="mePoints">–</b></div>
       <div class="stat"><span class="muted">Team rank</span><b id="meRank">–</b></div>
@@ -73,6 +90,15 @@
     $('meId').textContent = me.id;
     $('meName').textContent = me.name;
     var camp = $('meCamp'); camp.textContent = me.camp || 'No camp yet'; camp.className = 'pill ' + (me.camp || 'none');
+    document.body.classList.remove('camp-MaZoo', 'camp-WiSoo'); if (me.camp) document.body.classList.add('camp-' + me.camp);
+    var inf = me.info || {};
+    if (!inf.round) { $('stRound').textContent = 'Rounds have not started yet'; $('stNowLbl').textContent = 'Now'; $('stNow').textContent = '—'; $('stNextLbl').textContent = 'First station (round 1)'; }
+    else { $('stRound').textContent = 'Round ' + inf.round + ' is on'; $('stNowLbl').textContent = 'Now (round ' + inf.round + ')'; $('stNow').textContent = inf.now || 'Not set yet'; $('stNextLbl').textContent = 'Next (round ' + inf.nextRound + ')'; }
+    $('stNext').textContent = inf.next || (inf.round ? 'Last round 🎉' : 'Not set yet');
+    $('tlName').textContent = inf.leader || 'Not set yet';
+    var ph = String(inf.leaderPhone || '').replace(/[^\d+]/g, '');
+    $('tlPhone').textContent = inf.leaderPhone || '';
+    BH.show('tlCall', !!ph); if (ph) $('tlCall').href = 'tel:' + ph;
     $('meTeam').textContent = me.team;
     $('meBarhams').textContent = me.barhams;
     $('meBarhamsNote').textContent = 'Started with ' + me.opening + (me.added ? ' · +' + me.added + ' added' : '') + (me.spent ? ' · ' + me.spent + ' spent' : '');
