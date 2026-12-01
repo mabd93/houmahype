@@ -53,3 +53,13 @@ input, select { width:100%; font-size:17px; padding:12px; border-radius:12px; bo
 .hub a.card { display:block; text-decoration:none; }
 .hub a.card b { display:block; font-size:19px; margin-bottom:4px; }
 footer { color:var(--muted); font-size:12px; text-align:center; margin-top:8px; }
+
+/* camp colours: MaZoo red, WiSoo blue */
+body.camp-MaZoo { --accent:#e5383b; background:linear-gradient(180deg, rgba(229,56,59,.30) 0, rgba(229,56,59,.10) 260px, var(--bg) 620px) no-repeat, var(--bg); }
+body.camp-WiSoo { --accent:#3a86ff; background:linear-gradient(180deg, rgba(58,134,255,.30) 0, rgba(58,134,255,.10) 260px, var(--bg) 620px) no-repeat, var(--bg); }
+body.camp-MaZoo .card, body.camp-WiSoo .card { border-color:var(--accent); }
+body.camp-MaZoo .big, body.camp-WiSoo .big { color:var(--accent); }
+.tint-MaZoo { border-color:#e5383b !important; background:linear-gradient(180deg, rgba(229,56,59,.22), var(--card) 70%) !important; }
+.tint-WiSoo { border-color:#3a86ff !important; background:linear-gradient(180deg, rgba(58,134,255,.22), var(--card) 70%) !important; }
+.station { font-size:22px; font-weight:800; margin-top:2px; }
+.pill.MaZoo { background:#e5383b; color:#fff; } .pill.WiSoo { background:#3a86ff; color:#fff; }
