@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0d12">
+<title>Barhoumatic Event IV · Scan bracelet · HoumaHype</title>
+<style>
+  :root { --bg:#0d0d12; --card:#17171f; --text:#f4f4f6; --muted:#9a9aa8; --red:#e5383b; --blue:#3a86ff; --ok:#2ec27e; --warn:#f6a623; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:460px; margin:0 auto; padding:28px 20px 40px; min-height:100vh; display:flex; flex-direction:column; gap:18px; }
+  header a { color:var(--muted); text-decoration:none; font-size:14px; }
+  h1 { margin:4px 0 0; font-size:26px; line-height:1.2; }
+  h1 span { background:linear-gradient(90deg,var(--red),var(--blue)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sub { color:var(--muted); margin:0; font-size:15px; }
+  .card { background:var(--card); border-radius:18px; padding:20px; }
+  #scanBtn { width:100%; aspect-ratio:1/1; max-height:300px; border:0; border-radius:50%; cursor:pointer;
+             background:radial-gradient(circle at 30% 30%,#ff5a5f,var(--red) 45%,#1d3fa8 100%); color:#fff;
+             font-size:22px; font-weight:700; letter-spacing:.3px; box-shadow:0 10px 40px rgba(229,56,59,.25);
+             display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; }
+  #scanBtn small { font-weight:500; font-size:14px; opacity:.85; }
+  #scanBtn.listening { animation:pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(.96); } }
+  #status { min-height:24px; text-align:center; font-size:16px; margin:0; }
+  #status.ok { color:var(--ok); } #status.err { color:var(--red); } #status.warn { color:var(--warn); }
+  .btn { display:block; width:100%; text-align:center; padding:14px; border-radius:14px; border:1px solid #2c2c38;
+         background:transparent; color:var(--text); font-size:16px; text-decoration:none; cursor:pointer; }
+  .btn.primary { background:var(--text); color:var(--bg); border-color:var(--text); font-weight:600; }
+  ol { margin:8px 0 0; padding-left:20px; color:var(--muted); line-height:1.55; }
+  .hidden { display:none !important; }
+  footer { margin-top:auto; color:var(--muted); font-size:12px; text-align:center; }
+</style>
+</head>
+<body>
+<main>
+  <header><a href="/">← houmahype.com</a></header>
+
+  <div>
+    <h1>Barhoumatic <span>Event IV</span></h1>
+    <p class="sub">Staff scanner · tap the button, then hold the bracelet to the phone.</p>
+  </div>
+
+  <!-- Android Chrome: real Web NFC scanning -->
+  <section id="nfcBox" class="card hidden">
+    <button id="scanBtn" type="button">📶 Scan bracelet<small>Press, then hold bracelet to the back</small></button>
+    <p id="status" aria-live="polite"></p>
+  </section>
+
+  <!-- iPhone / phones without Web NFC -->
+  <section id="iosBox" class="card hidden">
+    <strong>This phone can't scan from a website</strong>
+    <ol>
+      <li>Unlock the screen.</li>
+      <li>Hold the bracelet near the <b>top back</b> of the iPhone (XS or newer).</li>
+      <li>Tap the notification that appears → the player opens in Safari.</li>
+      <li>No NFC? Open the <b>Camera</b> app and point it at the bracelet's QR card.</li>
+    </ol>
+  </section>
+
+  <a class="btn primary" id="openSystem" href="#">Open Barhoumatic system (log in / find by name)</a>
+  <a class="btn" href="/">Back to HoumaHype</a>
+
+  <footer>Opening a player only shows them. Nothing is charged until staff confirm inside the system.</footer>
+</main>
+
+<script>
+(function () {
+  // ===== The only setting: your Apps Script web app URL (ends with /exec) =====
+  var EXEC_URL = "https://script.google.com/macros/s/AKfycbzwK0YhLikAQ-J2eeEjgYFOjfYRNjYZirafVipGhpay4AdGKpUndatbXQmPAWnnCLlISw/exec";
+  // =============================================================================
+
+  var TOKEN_RE = /^[A-Za-z0-9_-]{6,64}$/;
+  var $ = function (id) { return document.getElementById(id); };
+  var statusEl = $("status"), btn = $("scanBtn");
+  var controller = null;
+
+  $("openSystem").href = EXEC_URL;
+
+  function setStatus(text, cls) { statusEl.textContent = text; statusEl.className = cls || ""; }
+
+  // Pull the bracelet token out of whatever the tag holds:
+  // a full URL (...?t=TOKEN, any host) or just the token as text.
+  function extractToken(value) {
+    value = String(value || "").trim();
+    try {
+      var u = new URL(value);
+      var t = u.searchParams.get("t");
+      if (t && TOKEN_RE.test(t)) return t;
+    } catch (e) { /* not a URL */ }
+    var m = value.match(/[?&]t=([A-Za-z0-9_-]{6,64})/);
+    if (m) return m[1];
+    if (TOKEN_RE.test(value)) return value;
+    return null;
+  }
+
+  function openPlayer(token) {
+    setStatus("✓ Bracelet read — opening player…", "ok");
+    if (navigator.vibrate) navigator.vibrate(80);
+    // Always go to OUR system only, never to a random link written on a tag.
+    location.href = EXEC_URL + "?t=" + encodeURIComponent(token);
+  }
+
+  function stop() {
+    if (controller) { controller.abort(); controller = null; }
+    btn.classList.remove("listening");
+    btn.firstChild.nodeValue = "📶 Scan bracelet";
+  }
+
+  async function startScan() {
+    if (controller) { stop(); setStatus("Scanning stopped."); return; }
+    controller = new AbortController();
+    var reader = new NDEFReader();
+    try {
+      await reader.scan({ signal: controller.signal });
+    } catch (err) {
+      stop();
+      if (err.name === "NotAllowedError") setStatus("Allow NFC for this site, and turn on NFC in phone Settings.", "err");
+      else if (err.name === "NotReadableError") setStatus("Can't use NFC right now. Is NFC turned on?", "err");
+      else setStatus("NFC error: " + err.message, "err");
+      return;
+    }
+    btn.classList.add("listening");
+    btn.firstChild.nodeValue = "Hold bracelet to phone…";
+    setStatus("Listening… (tap again to stop)", "warn");
+
+    reader.onreadingerror = function () { setStatus("Couldn't read that tag. Hold it still and try again.", "err"); };
+    reader.onreading = function (event) {
+      var decoder = new TextDecoder();
+      var token = null;
+      (event.message.records || []).forEach(function (rec) {
+        if (token || !rec.data) return;
+        if (rec.recordType === "url" || rec.recordType === "absolute-url" || rec.recordType === "text") {
+          token = extractToken(decoder.decode(rec.data));
+        }
+      });
+      if (!token) { setStatus("This tag isn't a Barhoumatic bracelet.", "err"); return; }
+      stop();
+      openPlayer(token);
+    };
+  }
+
+  // Also handle houmahype.com/barhoumatic/?t=TOKEN (e.g. a QR or tag pointing here)
+  var direct = new URLSearchParams(location.search).get("t");
+  if (direct && TOKEN_RE.test(direct)) { openPlayer(direct); return; }
+
+  if ("NDEFReader" in window && window.isSecureContext) {
+    $("nfcBox").classList.remove("hidden");
+    btn.addEventListener("click", startScan);
+  } else {
+    $("iosBox").classList.remove("hidden");
+  }
+})();
+</script>
+</body>
+</html>
