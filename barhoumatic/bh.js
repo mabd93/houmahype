@@ -163,6 +163,10 @@
 
   function go(url) { w.__lastNav = url; location.href = url; }
 
-  w.BH = { go: go, $: $, esc: esc, show: show, rid: rid, store: store, api: api, normCode: normCode, serialCode: serialCode,
+  /* forgiving login input: Arabic/Persian digits -> 0-9, letter O after the first letter -> zero, no spaces */
+  function arabicDigits(s) { return String(s || '').replace(/[\u0660-\u0669]/g, function (d) { return d.charCodeAt(0) - 0x0660; }).replace(/[\u06f0-\u06f9]/g, function (d) { return d.charCodeAt(0) - 0x06f0; }); }
+  function cleanId(s) { s = arabicDigits(s).toUpperCase().replace(/\s+/g, ''); return s.charAt(0) + s.slice(1).replace(/O/g, '0'); }
+  function cleanPin(s) { return arabicDigits(s).replace(/\D/g, ''); }
+  w.BH = { cleanId: cleanId, cleanPin: cleanPin, go: go, $: $, esc: esc, show: show, rid: rid, store: store, api: api, normCode: normCode, serialCode: serialCode,
            hasNFC: hasNFC, isIOS: isIOS, TAP_URL: TAP_URL, NFC: NFC, QR: QR, fmtErr: fmtErr, API_URL: API_URL };
 })(window);
