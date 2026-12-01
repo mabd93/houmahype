@@ -54,12 +54,66 @@ input, select { width:100%; font-size:17px; padding:12px; border-radius:12px; bo
 .hub a.card b { display:block; font-size:19px; margin-bottom:4px; }
 footer { color:var(--muted); font-size:12px; text-align:center; margin-top:8px; }
 
-/* camp colours: MaZoo red, WiSoo blue */
-body.camp-MaZoo { --accent:#e5383b; background:linear-gradient(180deg, rgba(229,56,59,.30) 0, rgba(229,56,59,.10) 260px, var(--bg) 620px) no-repeat, var(--bg); }
-body.camp-WiSoo { --accent:#3a86ff; background:linear-gradient(180deg, rgba(58,134,255,.30) 0, rgba(58,134,255,.10) 260px, var(--bg) 620px) no-repeat, var(--bg); }
-body.camp-MaZoo .card, body.camp-WiSoo .card { border-color:var(--accent); }
-body.camp-MaZoo .big, body.camp-WiSoo .big { color:var(--accent); }
-.tint-MaZoo { border-color:#e5383b !important; background:linear-gradient(180deg, rgba(229,56,59,.22), var(--card) 70%) !important; }
-.tint-WiSoo { border-color:#3a86ff !important; background:linear-gradient(180deg, rgba(58,134,255,.22), var(--card) 70%) !important; }
-.station { font-size:22px; font-weight:800; margin-top:2px; }
-.pill.MaZoo { background:#e5383b; color:#fff; } .pill.WiSoo { background:#3a86ff; color:#fff; }
+/* ===== camp themes: MaZoo red, WiSoo blue ===== */
+body.camp-MaZoo { --accent:#e5383b; --accent2:#ff6b5e; --accentInk:#ffd9d7; --accentSoft:rgba(229,56,59,.14); }
+body.camp-WiSoo { --accent:#2f7bff; --accent2:#5ec8ff; --accentInk:#d8e8ff; --accentSoft:rgba(47,123,255,.14); }
+body.camp-MaZoo::before, body.camp-WiSoo::before { content:""; position:fixed; inset:0 0 auto 0; height:5px; background:var(--accent); z-index:5; }
+
+/* the player pass (hero) */
+.pass { position:relative; overflow:hidden; border-radius:22px; padding:18px 18px 20px; color:#fff;
+  background:#2a2a35; box-shadow:0 14px 34px rgba(0,0,0,.45); }
+body.camp-MaZoo .pass, body.camp-WiSoo .pass, .pass.MaZoo, .pass.WiSoo { background:var(--accent); }
+.pass.MaZoo { --accent:#e5383b; } .pass.WiSoo { --accent:#2f7bff; }
+.pass::after { content:""; position:absolute; inset:0; pointer-events:none;
+  background:repeating-linear-gradient(135deg, rgba(255,255,255,.07) 0 14px, transparent 14px 28px); }
+.pass .wm { position:absolute; right:-8px; bottom:-18px; font-size:86px; font-weight:900; letter-spacing:-3px; line-height:1;
+  color:rgba(255,255,255,.13); text-transform:uppercase; pointer-events:none; z-index:1; }
+.pass > * { position:relative; z-index:2; }
+.pass .top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.pass .tag { font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; background:rgba(0,0,0,.22);
+  padding:5px 10px; border-radius:99px; }
+.pass .pid { font-size:13px; font-weight:700; opacity:.85; font-variant-numeric:tabular-nums; }
+.pass h1 { font-size:26px; margin:14px 0 2px; color:#fff; }
+.pass .team { font-size:15px; font-weight:600; opacity:.9; margin:0; }
+.pass .cut { border-top:2px dashed rgba(255,255,255,.35); margin:16px -18px 14px; }
+.pass .money { display:flex; align-items:flex-end; justify-content:space-between; gap:10px; }
+.pass .money small { display:block; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; opacity:.8; }
+.pass .money .big { color:#fff; font-size:54px; }
+.pass .money .note { font-size:12px; opacity:.85; text-align:right; margin:0; }
+
+/* section titles + cards in the camp colour */
+.sec { display:flex; align-items:center; gap:8px; margin:0 0 10px; font-size:13px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.sec::before { content:""; width:4px; height:16px; border-radius:2px; background:var(--accent, var(--text)); }
+body.camp-MaZoo .stat b, body.camp-WiSoo .stat b { color:var(--accentInk); }
+
+/* station: now (filled) / next (outlined) */
+.stations { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.st-now, .st-next { border-radius:16px; padding:14px; min-height:96px; display:flex; flex-direction:column; justify-content:space-between; }
+.st-now { background:var(--accent, var(--card2)); color:#fff; }
+.st-next { border:2px dashed var(--accent, var(--line)); background:var(--accentSoft, transparent); }
+.st-now span, .st-next span { font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; opacity:.85; }
+.station { font-size:21px; font-weight:800; margin-top:8px; line-height:1.15; word-break:break-word; }
+
+/* MaZoo vs WiSoo bar */
+.vs { display:flex; height:14px; border-radius:99px; overflow:hidden; background:var(--card2); margin-top:10px; }
+.vs i { display:block; height:100%; transition:width .6s ease; }
+.vs .m { background:#e5383b; } .vs .w { background:#2f7bff; }
+.vsrow { display:flex; justify-content:space-between; font-weight:800; font-size:20px; }
+.vsrow .m { color:#ff8a8c; } .vsrow .w { color:#8db7ff; }
+.vsrow small { display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:700; }
+
+.leader { display:flex; align-items:center; gap:12px; }
+.leader .av { width:44px; height:44px; border-radius:50%; flex:none; display:grid; place-items:center; font-weight:900; font-size:18px;
+  background:var(--accent, var(--card2)); color:#fff; }
+
+/* organiser player card = a small pass */
+.tint-MaZoo, .tint-WiSoo { color:#fff; position:relative; overflow:hidden; margin:-16px -16px 0; padding:16px; border-radius:15px 15px 0 0; }
+.tint-MaZoo { background:#e5383b !important; } .tint-WiSoo { background:#2f7bff !important; }
+.tint-MaZoo::after, .tint-WiSoo::after { content:""; position:absolute; inset:0; pointer-events:none;
+  background:repeating-linear-gradient(135deg, rgba(255,255,255,.07) 0 14px, transparent 14px 28px); }
+.tint-MaZoo > *, .tint-WiSoo > * { position:relative; z-index:1; }
+.tint-MaZoo .muted, .tint-WiSoo .muted, .tint-MaZoo .sub, .tint-WiSoo .sub { color:rgba(255,255,255,.82); }
+.tint-MaZoo .stat, .tint-WiSoo .stat { background:rgba(0,0,0,.22); }
+.pill.MaZoo { background:#e5383b; color:#fff; } .pill.WiSoo { background:#2f7bff; color:#fff; }
+.tint-MaZoo .pill, .tint-WiSoo .pill { background:rgba(0,0,0,.25); color:#fff; }
+.campflag { font-size:11px; font-weight:900; letter-spacing:.14em; text-transform:uppercase; }
