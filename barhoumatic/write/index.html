@@ -49,6 +49,8 @@
 
       <div id="result" class="hidden" style="margin-top:12px"></div>
       <label style="display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--text)"><input type="checkbox" id="auto" checked style="width:auto"> Link straight away and move to the next player</label>
+      <label id="chipLbl" style="display:flex;gap:8px;align-items:center;margin-top:6px;color:var(--text)"><input type="checkbox" id="writeChip" checked style="width:auto"> Also write our link on the chip, so a tap opens the player directly (Android NFC)</label>
+      <p id="chipState" class="muted" style="margin-top:4px"></p>
     </div>
 
     <div class="card">
@@ -151,11 +153,22 @@
   $('nfcBtn').addEventListener('click', function () { if (nfc.running()) nfc.stop(); else { qr.stop(); nfc.start(); } });
   $('qrBtn').addEventListener('click', function () { if (qr.running()) qr.stop(); else qr.start(); });
   $('manualBtn').addEventListener('click', function () { var c = BH.normCode($('manual').value); if (c) { $('manual').value = ''; onScan({ codes: [c], via: 'typed', raw: c }); } });
-  if (!BH.hasNFC) { $('nfcBtn').disabled = true; $('nfcState').textContent = BH.isIOS ? 'iPhone can\'t read NFC from a website. Use 📷 Scan QR, or an Android phone for NFC.' : 'No Web NFC here. Use Android + Chrome for NFC, or 📷 Scan QR.'; }
+  if (!BH.hasNFC) { BH.show('chipLbl', false); $('nfcBtn').disabled = true; $('nfcState').textContent = BH.isIOS ? 'iPhone can\'t read NFC from a website. Use 📷 Scan QR, or an Android phone for NFC.' : 'No Web NFC here. Use Android + Chrome for NFC, or 📷 Scan QR.'; }
+
+  function writeChip(s) {
+    if (s.via !== 'NFC' || !s.serial || !$('writeChip').checked) return;
+    $('chipState').textContent = '✍️ Writing our link on the chip — keep the bracelet on the phone…';
+    nfc.writeUrl(BH.TAP_URL + encodeURIComponent(s.serial)).then(function () {
+      $('chipState').textContent = '✓ Chip now opens houmahype.com when tapped (' + s.serial + ').';
+    }).catch(function (e) {
+      $('chipState').textContent = '⚠️ Could not write the chip (' + (e && e.name === 'NotAllowedError' ? 'it is locked' : 'moved away too fast?') + '). The bracelet still works when staff tap it inside the Organisers page.';
+    });
+  }
 
   function onScan(s) {
     if (busy) return;
     if (!cur) { alertMsg('warn', 'Choose a player first.'); return; }
+    writeChip(s);
     pending = { codes: s.codes, via: s.via, player: cur };
     busy = true;
     BH.api('link.check', { session: S.session, code: s.codes[0] }).then(function (r) {
@@ -198,6 +211,7 @@
     BH.show('loginBox', false); BH.show('appBox', true); BH.show('logout', true);
     $('who').textContent = 'Logged in as ' + S.me.name + ' (admin)';
     load();
+    nfc.autoStart();
   }
   var saved = BH.store(KEY);
   if (saved && saved.me && saved.me.perms && saved.me.perms.admin) { S = saved; start(); }
