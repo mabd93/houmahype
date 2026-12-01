@@ -14,7 +14,7 @@
 
   <section id="loginBox">
     <h1>Organiser <span>login</span></h1>
-    <p class="sub">Use the Account ID and PIN your admin gave you.</p>
+    <p class="sub">Use the Account ID and PIN your admin gave you. Players: use the <a href="/barhoumatic/participants/">Participants</a> page.</p>
     <form id="loginForm" class="card" autocomplete="on">
       <label for="aid">Account ID</label>
       <input id="aid" name="username" autocomplete="username" placeholder="A01" autocapitalize="characters" required>
@@ -113,6 +113,7 @@
       $('who').textContent = r.me.name + ' · ' + r.me.role.replace('_', ' ').toLowerCase() + (can.length ? ' · can ' + can.join(', ') : ' · view only');
       BH.show('manualBox', !!pm.manual);
       buildButtons();
+      nfc.autoStart();
       var t = (location.search.match(/[?&]t=([^&]+)/) || [])[1];
       if (t) { history.replaceState(null, '', location.pathname); onScan({ codes: [BH.normCode(decodeURIComponent(t))], via: 'link' }); }
     });
