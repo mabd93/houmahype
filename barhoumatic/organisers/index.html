@@ -43,12 +43,14 @@
 
     <!-- player -->
     <div class="card hidden" id="pCard">
+      <div id="pHead">
       <p class="muted" id="pId"></p>
       <h2 id="pName" style="font-size:22px;margin:2px 0 4px"></h2>
       <p style="margin:0"><span id="pCamp" class="pill"></span> <span class="muted" id="pTeam"></span></p>
       <div class="grid2" style="margin-top:12px">
         <div class="stat"><span class="muted">Barhams</span><b id="pBal">–</b></div>
         <div class="stat"><span class="muted">Team points</span><b id="pPts">–</b></div>
+      </div>
       </div>
       <div id="out" class="hidden" style="margin-top:12px"></div>
 
@@ -93,7 +95,7 @@
   $('aid').addEventListener('input', function () { this.value = this.value.toUpperCase(); });
   $('loginForm').addEventListener('submit', function (e) {
     e.preventDefault(); BH.show('loginMsg', false); $('loginBtn').disabled = true;
-    BH.api('login', { assistantId: $('aid').value.trim(), pin: $('pin').value.trim() }).then(function (r) {
+    BH.api('login', { assistantId: BH.cleanId($('aid').value), pin: BH.cleanPin($('pin').value) }).then(function (r) {
       $('loginBtn').disabled = false;
       if (!r.ok) { $('loginMsg').textContent = BH.fmtErr(r); BH.show('loginMsg', true); return; }
       $('pin').value = ''; S = { session: r.session, me: r.me }; BH.store(KEY, S); start();
@@ -158,7 +160,7 @@
     }
     if (r.isAdmin) {
       if (r.leaders.length) h += '<ul class="hist" style="margin-top:10px">' + r.leaders.map(function (l) {
-        return '<li><span>' + BH.esc(l.id + ' · ' + l.name) + '</span><span class="' + (l.done ? 'plus' : 'muted') + '">' + (l.done ? '✓ ' + hhmm(l.done) : '⏳ playing') + '</span></li>'; }).join('') + '</ul>';
+        return '<li><span><b>' + BH.esc(l.id) + '</b> · ' + BH.esc(l.teams && l.teams.length ? l.teams.join(' + ') : l.name) + '</span><span class="' + (l.done ? 'plus' : 'muted') + '">' + (l.done ? '✓ ' + hhmm(l.done) : '⏳ playing') + '</span></li>'; }).join('') + '</ul>';
       var next = (r.round || 0) + 1;
       if (!r.round || r.allDone) h += '<button class="btn primary" id="rStart" style="margin-top:12px;font-size:18px;padding:16px">▶ Start round ' + next + ' for everyone</button>';
       else if (rConfirm) h += '<div class="msg warn" style="margin-top:10px">' + (r.total - r.doneCount) + ' team leader(s) have not finished. Start round ' + next + ' anyway?</div><div class="row" style="margin-top:8px"><button class="btn red" id="rForce">Yes, start now</button><button class="btn" id="rNo">Wait</button></div>';
@@ -293,7 +295,7 @@
     $('pId').textContent = p ? p.id : ''; $('pName').textContent = p ? p.name : 'Unknown bracelet';
     $('pCamp').textContent = p ? (p.camp || 'No camp') : ''; $('pCamp').className = 'pill ' + (p && p.camp || 'none');
     $('pTeam').textContent = p ? p.team : '';
-    $('pCard').classList.remove('tint-MaZoo', 'tint-WiSoo'); if (p && p.camp) $('pCard').classList.add('tint-' + p.camp); $('pBal').textContent = p ? p.balance : '–'; $('pPts').textContent = p ? p.teamScore : '–';
+    $('pHead').classList.remove('tint-MaZoo', 'tint-WiSoo'); if (p && p.camp) $('pHead').classList.add('tint-' + p.camp); $('pBal').textContent = p ? p.balance : '–'; $('pPts').textContent = p ? p.teamScore : '–';
     var pm = S.me.perms;
     BH.show('chargeBox', !!(p && pm.wallet)); BH.show('pointsBox', !!(p && pm.score)); BH.show('creditBox', !!(p && pm.credit));
     BH.show('varBox', false);
