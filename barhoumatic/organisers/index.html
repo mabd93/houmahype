@@ -292,7 +292,8 @@
   function fill(p) {
     $('pId').textContent = p ? p.id : ''; $('pName').textContent = p ? p.name : 'Unknown bracelet';
     $('pCamp').textContent = p ? (p.camp || 'No camp') : ''; $('pCamp').className = 'pill ' + (p && p.camp || 'none');
-    $('pTeam').textContent = p ? p.team : ''; $('pBal').textContent = p ? p.balance : '–'; $('pPts').textContent = p ? p.teamScore : '–';
+    $('pTeam').textContent = p ? p.team : '';
+    $('pCard').classList.remove('tint-MaZoo', 'tint-WiSoo'); if (p && p.camp) $('pCard').classList.add('tint-' + p.camp); $('pBal').textContent = p ? p.balance : '–'; $('pPts').textContent = p ? p.teamScore : '–';
     var pm = S.me.perms;
     BH.show('chargeBox', !!(p && pm.wallet)); BH.show('pointsBox', !!(p && pm.score)); BH.show('creditBox', !!(p && pm.credit));
     BH.show('varBox', false);
