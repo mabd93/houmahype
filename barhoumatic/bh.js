@@ -161,6 +161,8 @@
     return r.message || map[r.code] || r.code || 'Something went wrong';
   }
 
-  w.BH = { $: $, esc: esc, show: show, rid: rid, store: store, api: api, normCode: normCode, serialCode: serialCode,
+  function go(url) { w.__lastNav = url; location.href = url; }
+
+  w.BH = { go: go, $: $, esc: esc, show: show, rid: rid, store: store, api: api, normCode: normCode, serialCode: serialCode,
            hasNFC: hasNFC, isIOS: isIOS, TAP_URL: TAP_URL, NFC: NFC, QR: QR, fmtErr: fmtErr, API_URL: API_URL };
 })(window);
