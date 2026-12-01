@@ -36,10 +36,6 @@
       </div>
       <div id="scanBox" class="scanbox hidden" style="margin-top:10px"></div>
       <p id="nfcState" class="muted" style="margin-top:8px"></p>
-      <div id="manualBox" class="hidden" style="margin-top:6px">
-        <div class="row"><input id="q" placeholder="Find by name, ID or team"><button class="btn small" id="qBtn" type="button" style="flex:0 0 80px">Find</button></div>
-        <div class="list hidden" id="qList" style="margin-top:8px"></div>
-      </div>
     </div>
 
     <!-- player -->
@@ -111,7 +107,6 @@
       var pm = r.me.perms, can = [];
       if (pm.wallet) can.push('charge'); if (pm.score) can.push('add points'); if (pm.credit) can.push('add Barhams');
       $('who').textContent = r.me.name + ' · ' + r.me.role.replace('_', ' ').toLowerCase() + (can.length ? ' · can ' + can.join(', ') : ' · view only');
-      BH.show('manualBox', !!pm.manual);
       buildButtons();
       nfc.autoStart();
       var t = (location.search.match(/[?&]t=([^&]+)/) || [])[1];
@@ -245,22 +240,6 @@
     $('pCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   $('nextBtn').addEventListener('click', function () { cur = null; BH.show('pCard', false); BH.show('out', false); window.scrollTo({ top: 0, behavior: 'smooth' }); if (!nfc.running() && BH.hasNFC) nfc.start(); });
-
-  /* ---------- find by name ---------- */
-  $('qBtn').addEventListener('click', function () {
-    var q = $('q').value.trim(); if (q.length < 2) return;
-    BH.api('search', { session: S.session, q: q }).then(function (r) {
-      BH.show('qList', true);
-      if (!r.ok) { $('qList').innerHTML = '<p class="muted" style="padding:10px">' + BH.esc(BH.fmtErr(r)) + '</p>'; return; }
-      $('qList').innerHTML = r.results.map(function (p) { return '<button type="button" data-id="' + BH.esc(p.id) + '"><span class="id">' + BH.esc(p.id) + '</span><span>' + BH.esc(p.name) + '<br><small class="muted">' + BH.esc(p.team) + '</small></span></button>'; }).join('') || '<p class="muted" style="padding:10px">No match</p>';
-    });
-  });
-  $('qList').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-id]'); if (!b) return; BH.show('qList', false);
-    BH.api('lookup', { session: S.session, participantId: b.getAttribute('data-id') }).then(function (r) {
-      if (r.ok) { showPlayer(r.participant, ''); } else show('err', BH.esc(BH.fmtErr(r)));
-    });
-  });
 
   var saved = BH.store(KEY);
   if (saved && saved.session) { S = saved; start(); }
