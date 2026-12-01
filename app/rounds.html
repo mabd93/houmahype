@@ -1,11 +1,13 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>HoumaHype Round Dashboard</title><meta name="robots" content="noindex">
+<title>HoumaHype Round Dashboard</title><meta name="robots" content="noindex"><meta name="theme-color" content="#5B0A0E">
+<link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;1,800;1,900&display=swap">
 <script src="firebase-config.js"></script>
 <style>
-:root{--bg:#081230;--panel:#0f1d46;--line:rgba(255,255,255,.16);--rd:#ff3b4e;--bl:#2f7bff;--yl:#ffd23f;--gn:#35d07f}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:system-ui,sans-serif;max-width:640px;margin:0 auto;padding:14px 14px 60px}
+:root{--bg:#0B0B0B;--panel:#1a0a0d;--line:rgba(212,160,23,.28);--rd:#e0334a;--bl:#2f7bff;--yl:#D4A017;--gn:#35d07f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Montserrat,system-ui,sans-serif;max-width:640px;margin:0 auto;padding:14px 14px 60px}
 h1{font-size:22px;margin:6px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}
 button{padding:10px 12px;border-radius:10px;border:0;font-weight:800;font-size:14px;cursor:pointer;color:#fff;background:var(--bl)}
 button.gn{background:var(--gn);color:#042}button.rd{background:var(--rd)}button.gh{background:transparent;border:1px solid var(--line)}
@@ -15,7 +17,20 @@ input{padding:10px;border-radius:10px;border:1px solid var(--line);background:rg
 .bar i{display:block;height:100%;background:var(--gn)}.tag{font-size:12px;font-weight:800;padding:3px 8px;border-radius:8px}.t-m{background:#7a1730}.t-w{background:#173f7a}
 #msg{position:sticky;top:0;padding:10px;border-radius:10px;margin:6px 0;font-weight:700;z-index:5}.ok{background:#0c3b25;color:#9ff0c2}.er{background:#4a1018;color:#ffb3bb}
 a{color:var(--yl)}
+
+/* HoumaHype brand layer. Deep Crimson #8B0D18, Burgundy #5B0A0E, Metallic Gold #D4A017, Obsidian #0B0B0B, White. Typeface: Montserrat. */
+:root{--brand:#8B0D18;--brand2:#5B0A0E;--gold:#D4A017}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;margin:-14px -14px 12px;padding:8px 14px;border-bottom:3px solid var(--gold);position:relative}
+.brandbar::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:4px;background:linear-gradient(90deg,var(--brand2),var(--brand),var(--gold))}
+.brandbar img{height:54px;width:auto;display:block}
+.brandbar b{font-family:Montserrat,sans-serif;font-style:italic;font-weight:800;font-size:12px;letter-spacing:.14em;color:var(--brand)}
+
+body{background-color:var(--bg);background-image:radial-gradient(130% 40% at 50% -6%,rgba(139,13,24,.55),transparent 66%);background-repeat:no-repeat;background-attachment:fixed}
+h1{font-family:Montserrat,sans-serif;font-style:italic;font-weight:800;text-transform:uppercase}
+button:not(.rd):not(.gn):not(.gh){background:linear-gradient(135deg,var(--brand),var(--brand2));border:1px solid var(--gold)}
+input{border-color:rgba(212,160,23,.35)}
 </style></head><body>
+<div class="brandbar"><img src="logo.png" alt="HoumaHype"><b>STAFF</b></div>
 <div class="row"><h1>ROUND DASHBOARD</h1><a href="organizer.html">&larr; Organizer</a></div>
 <div id="msg" class="hidden"></div>
 <div id="nocfg" class="card hidden">Firebase is not connected yet.</div>

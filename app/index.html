@@ -3,21 +3,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HoumaHype App</title>
-<meta name="theme-color" content="#081230">
+<meta name="theme-color" content="#5B0A0E">
 <script src="firebase-config.js"></script>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Anton&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;1,800;1,900&display=swap">
 <style>
-:root{--bg:#081230;--panel:#0f1d46;--line:rgba(255,255,255,.14);--ink:#fff;--mut:#9fb0d6;--rd:#ff3b4e;--bl:#2f7bff;--yl:#ffd23f;--gn:#35d07f}
+:root{--bg:#0B0B0B;--panel:#1a0a0d;--line:rgba(212,160,23,.24);--ink:#fff;--mut:#cdb99a;--rd:#e0334a;--bl:#2f7bff;--yl:#D4A017;--gn:#35d07f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;min-height:100%}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Montserrat,system-ui,sans-serif;min-height:100%}
 body{padding-top:env(safe-area-inset-top);padding-bottom:calc(76px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:radial-gradient(120% 60% at 0% 0%,rgba(var(--g1,255,59,78),.25),transparent 60%),radial-gradient(120% 60% at 100% 10%,rgba(var(--g2,47,123,255),.3),transparent 60%),var(--bg);background-attachment:fixed}
-h1,h2,.big,.tabs b{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.03em}
+h1,h2,.big,.tabs b{font-family:Montserrat,sans-serif;font-style:italic;font-weight:800;letter-spacing:.03em}
 .top{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 6px}
-.logo{font-family:Anton,Impact,sans-serif;font-size:22px;letter-spacing:.05em}.logo i{font-style:normal;color:var(--yl)}
+.logo{font-family:Montserrat,sans-serif;font-style:italic;font-weight:800;font-size:22px;letter-spacing:.05em}.logo i{font-style:normal;color:var(--yl)}
 .live{font-size:11px;font-weight:800;background:var(--rd);padding:4px 10px;border-radius:20px;letter-spacing:.08em;animation:bl 1.6s infinite}
 @keyframes bl{50%{opacity:.55}}
 .demo{font-size:11px;color:var(--yl);text-align:center;padding:2px 18px 6px}
@@ -28,22 +29,22 @@ main{padding:6px 16px}
 .hero small{display:block;color:#fff;opacity:.85;letter-spacing:.12em;font-size:12px;font-weight:800;margin-top:6px}
 h2{font-size:22px;margin:18px 2px 6px}
 .row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.row:first-child{border-top:0}
-.row .n{width:26px;text-align:center;font-family:Anton;color:var(--mut)}
-.row .nm{flex:1;font-weight:600}.row .v{font-family:Anton;font-size:18px;color:var(--yl)}
-.pl{padding:12px 14px;border-radius:14px;margin:6px 0;background:rgba(255,255,255,.06);border:1px solid var(--line)}.pl.now{border:2px solid var(--yl);background:rgba(255,210,63,.12)}.pl.brk{opacity:.8}.pl .t{font-size:12px;color:var(--mut);font-weight:800;letter-spacing:.06em}.pl .s{font-size:18px;font-weight:800}.pl .o{font-size:13px}.pl .g{float:right;font-family:Anton;font-size:18px;color:var(--yl)}
-.go{text-align:center;padding:18px 14px;border-radius:18px;margin:8px 0;border:2px solid #fff}.go.play{background:linear-gradient(135deg,#1c8f58,#0e5a38)}.go.move{background:linear-gradient(135deg,#d97a00,#a14d00)}.go.wait{background:linear-gradient(135deg,#34406b,#1c2650)}.go .k{font-size:12px;letter-spacing:.12em;font-weight:800;opacity:.9}.go .b{font-family:Anton;font-size:30px;margin:4px 0}.go .d{font-size:14px}
+.row .n{width:26px;text-align:center;font-family:Montserrat;font-style:italic;font-weight:800;color:var(--mut)}
+.row .nm{flex:1;font-weight:600}.row .v{font-family:Montserrat;font-style:italic;font-weight:800;font-size:18px;color:var(--yl)}
+.pl{padding:12px 14px;border-radius:14px;margin:6px 0;background:rgba(255,255,255,.06);border:1px solid var(--line)}.pl.now{border:2px solid var(--yl);background:rgba(255,210,63,.12)}.pl.brk{opacity:.8}.pl .t{font-size:12px;color:var(--mut);font-weight:800;letter-spacing:.06em}.pl .s{font-size:18px;font-weight:800}.pl .o{font-size:13px}.pl .g{float:right;font-family:Montserrat;font-style:italic;font-weight:800;font-size:18px;color:var(--yl)}
+.go{text-align:center;padding:18px 14px;border-radius:18px;margin:8px 0;border:2px solid #fff}.go.play{background:linear-gradient(135deg,#1c8f58,#0e5a38)}.go.move{background:linear-gradient(135deg,#d97a00,#a14d00)}.go.wait{background:linear-gradient(135deg,#34406b,#1c2650)}.go .k{font-size:12px;letter-spacing:.12em;font-weight:800;opacity:.9}.go .b{font-family:Montserrat;font-style:italic;font-weight:800;font-size:30px;margin:4px 0}.go .d{font-size:14px}
 .lb{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;margin:6px 0;border:2px solid transparent}.lb.m{background:linear-gradient(90deg,#c4162a,#8d0f1e)}.lb.w{background:linear-gradient(90deg,#1f5fe0,#12378f)}.lb.me{border-color:var(--yl)}
-.lb .r{width:40px;text-align:center;font-family:Anton;font-size:20px}.lb .nm{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb .v{font-family:Anton;font-size:22px}.lb .c{font-size:11px;opacity:.85;letter-spacing:.08em;font-weight:800}
-.medal{display:inline-block;width:34px;height:34px;line-height:34px;border-radius:50%;font-family:Anton;font-size:18px;color:#222;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}.medal.g{background:linear-gradient(135deg,#fff3a0,#f2b800)}.medal.s{background:linear-gradient(135deg,#fff,#aeb7c4)}.medal.b{background:linear-gradient(135deg,#f6c08f,#b9692b)}
+.lb .r{width:40px;text-align:center;font-family:Montserrat;font-style:italic;font-weight:800;font-size:20px}.lb .nm{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb .v{font-family:Montserrat;font-style:italic;font-weight:800;font-size:22px}.lb .c{font-size:11px;opacity:.85;letter-spacing:.08em;font-weight:800}
+.medal{display:inline-block;width:34px;height:34px;line-height:34px;border-radius:50%;font-family:Montserrat;font-style:italic;font-weight:800;font-size:18px;color:#222;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}.medal.g{background:linear-gradient(135deg,#fff3a0,#f2b800)}.medal.s{background:linear-gradient(135deg,#fff,#aeb7c4)}.medal.b{background:linear-gradient(135deg,#f6c08f,#b9692b)}
 .row.me{background:rgba(255,210,63,.12);border-radius:12px;padding:10px 8px;margin:2px -8px}
 .pos{color:var(--gn)}.neg{color:var(--rd)}
 .bar{height:12px;background:rgba(255,255,255,.12);border-radius:8px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--rd),var(--yl));transition:width .6s}
 .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center}
-.vs .t{border-radius:14px;padding:14px 6px}.vs .t b{display:block;font-family:Anton;font-size:30px}
+.vs .t{border-radius:14px;padding:14px 6px}.vs .t b{display:block;font-family:Montserrat;font-style:italic;font-weight:800;font-size:30px}
 .mz{background:rgba(255,59,78,.3);border:1px solid var(--rd)}.wz{background:rgba(47,123,255,.3);border:1px solid var(--bl)}
 .btn{display:block;width:100%;text-align:center;padding:14px;border-radius:14px;border:0;background:var(--rd);color:#fff;font-weight:800;font-size:15px;text-decoration:none;box-shadow:4px 4px 0 var(--bl);cursor:pointer}
-.lv{border:2px solid #fff;border-radius:18px;padding:18px 16px;margin:12px 0;text-align:center;background:linear-gradient(135deg,rgba(var(--g1,255,59,78),.45),rgba(var(--g2,47,123,255),.5))}.lv .n{font-family:Anton;font-size:34px;letter-spacing:.04em}.lv .k{font-size:12px;letter-spacing:.14em;font-weight:800;opacity:.9}.lv .p{font-family:Anton;font-size:44px;color:var(--yl)}
-.pn{margin-top:14px;text-align:left}.pn .t{font-family:Anton;font-size:20px;margin:6px 0}.pn .ok{color:var(--gn)}
+.lv{border:2px solid #fff;border-radius:18px;padding:18px 16px;margin:12px 0;text-align:center;background:linear-gradient(135deg,rgba(var(--g1,255,59,78),.45),rgba(var(--g2,47,123,255),.5))}.lv .n{font-family:Montserrat;font-style:italic;font-weight:800;font-size:34px;letter-spacing:.04em}.lv .k{font-size:12px;letter-spacing:.14em;font-weight:800;opacity:.9}.lv .p{font-family:Montserrat;font-style:italic;font-weight:800;font-size:44px;color:var(--yl)}
+.pn{margin-top:14px;text-align:left}.pn .t{font-family:Montserrat;font-style:italic;font-weight:800;font-size:20px;margin:6px 0}.pn .ok{color:var(--gn)}
 .btn.alt{background:transparent;border:2px solid var(--line);box-shadow:none;color:var(--ink)}
 input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;font-size:16px;margin:8px 0}
 .tabs{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(8,18,48,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
@@ -52,13 +53,39 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);ba
 .flash{animation:fl .9s}@keyframes fl{0%{background:rgba(255,210,63,.5)}100%{background:transparent}}
 .tag{display:inline-block;font-size:11px;font-weight:800;padding:3px 9px;border-radius:12px;background:rgba(255,255,255,.14);margin-right:6px}
 .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.badge{background:rgba(255,255,255,.1);border-radius:12px;padding:8px 12px;font-size:13px}.badge.lock{opacity:.35}
-.cd{display:flex;gap:8px;justify-content:center;margin:8px 0}.cd div{background:rgba(0,0,0,.3);border-radius:12px;padding:10px 12px;min-width:62px;text-align:center}.cd b{font-family:Anton;font-size:30px;display:block}.cd span{font-size:10px;color:var(--mut);letter-spacing:.1em}
+.cd{display:flex;gap:8px;justify-content:center;margin:8px 0}.cd div{background:rgba(0,0,0,.3);border-radius:12px;padding:10px 12px;min-width:62px;text-align:center}.cd b{font-family:Montserrat;font-style:italic;font-weight:800;font-size:30px;display:block}.cd span{font-size:10px;color:var(--mut);letter-spacing:.1em}
 .login{padding:40px 22px;text-align:center}.login h1{font-size:44px;margin:10px 0}
 .hidden{display:none!important}.mut{color:var(--mut);font-size:13px}
+
+/* HoumaHype brand layer. Deep Crimson #8B0D18, Burgundy #5B0A0E, Metallic Gold #D4A017, Obsidian #0B0B0B, White. Typeface: Montserrat. */
+:root{--brand:#8B0D18;--brand2:#5B0A0E;--gold:#D4A017}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;margin:-14px -14px 12px;padding:8px 14px;border-bottom:3px solid var(--gold);position:relative}
+.brandbar::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:4px;background:linear-gradient(90deg,var(--brand2),var(--brand),var(--gold))}
+.brandbar img{height:42px;width:auto;display:block}
+.brandbar b{font-family:Montserrat,sans-serif;font-style:italic;font-weight:800;font-size:12px;letter-spacing:.14em;color:var(--brand)}
+
+body{background:radial-gradient(130% 50% at 50% -8%,rgba(139,13,24,.6),transparent 66%),radial-gradient(120% 60% at 0% 0%,rgba(var(--g1,255,59,78),.16),transparent 60%),radial-gradient(120% 60% at 100% 10%,rgba(var(--g2,47,123,255),.18),transparent 60%),var(--bg);background-attachment:fixed}
+.top{background:#fff;border-bottom:3px solid var(--gold);padding:8px 14px;position:relative;margin-bottom:8px}
+.top::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:4px;background:linear-gradient(90deg,var(--brand2),var(--brand),var(--gold))}
+.brandlogo{height:44px;width:auto;display:block}
+.login .brandcard{background:#fff;border-radius:22px;padding:14px 20px;display:inline-block;box-shadow:0 0 0 3px var(--gold),0 14px 40px rgba(139,13,24,.55)}
+.login .brandcard img{width:min(250px,68vw);display:block}
+.live{background:var(--brand);border:1px solid var(--gold);color:#fff}
+#backbtn{background:var(--brand2)!important;border:1px solid var(--gold)!important;color:#fff}
+.hero{background:linear-gradient(135deg,rgba(139,13,24,.62),rgba(91,10,14,.55));border:2px solid var(--gold);box-shadow:6px 6px 0 var(--brand),-6px -6px 0 var(--gold)}
+.hero .big{font-size:58px}
+.btn{background:linear-gradient(135deg,var(--brand),var(--brand2));border:1px solid var(--gold);box-shadow:0 4px 0 #000,0 0 0 1px rgba(212,160,23,.25)}
+.btn.alt{background:transparent;border:2px solid rgba(212,160,23,.55);color:#fff;box-shadow:none}
+.bar i{background:linear-gradient(90deg,var(--brand),var(--gold))}
+.row.me{background:rgba(212,160,23,.14)}
+.tabs{background:rgba(11,11,11,.97);border-top:2px solid var(--gold)}
+.card{box-shadow:inset 0 1px 0 rgba(212,160,23,.18)}
+.vs .t b{font-size:22px}.go .b{font-size:24px}.lv .n{font-size:26px}.lv .p{font-size:36px}.login h1{font-size:36px}.cd b{font-size:24px}.row .v,.lb .v{font-size:17px}.lb .r{font-size:17px}
+h1,h2{text-transform:uppercase}
 </style></head><body>
 
 <div id="login" class="login hidden">
-  <div class="logo" style="font-size:30px">HOUMA<i>HYPE</i></div>
+  <div class="brandcard"><img src="logo.png" alt="HoumaHype"></div>
   <h1>TAP IN.</h1>
   <p class="mut">Tap your wristband on the back of your phone, or type the code printed on it.</p>
   <input id="code" placeholder="Wristband code, e.g. M001" autocapitalize="characters" autocomplete="off">
@@ -71,7 +98,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);ba
 </div>
 
 <div id="app" class="hidden">
-  <div class="top"><div class="logo">HOUMA<i>HYPE</i></div><div style="display:flex;gap:8px;align-items:center"><button id="backbtn" class="live hidden" style="border:0;color:#fff;background:var(--bl);animation:none;cursor:pointer" onclick="openActivate()">&#8592; ACTIVATE / SIGN IN</button><div class="live" id="livetag">&#9679; LIVE</div></div></div>
+  <div class="top"><img class="brandlogo" src="logo.png" alt="HoumaHype"><div style="display:flex;gap:8px;align-items:center"><button id="backbtn" class="live hidden" style="border:0;color:#fff;background:var(--bl);animation:none;cursor:pointer" onclick="openActivate()">&#8592; ACTIVATE / SIGN IN</button><div class="live" id="livetag">&#9679; LIVE</div></div></div>
   <div class="demo" id="demonote"></div>
   <main id="view"></main>
   <nav class="tabs">
@@ -239,7 +266,7 @@ function roundHistHtml(){var B=DB.board(),k=me.team+'|'+(me.teamName||''),t=B.fi
     return'<div class="row"><div class="nm">Round '+x.r+(x.s?' &middot; '+esc(x.s):' &middot; break')+'<div class="mut">'+esc(line)+'</div></div><div class="v">+'+(x.g+x.b)+'<div class="mut" style="font-size:11px;text-align:right">game '+x.g+' &middot; bonus '+x.b+'</div></div></div>'}).join('')+'</div>'}
 function myTeam(){var B=DB.board(),k=me.team+'|'+(me.teamName||''),t=B.filter(function(x){return x.k===k})[0];if(!t)return{p:0,r:null,n:B.length,t:null};return{p:t.p,r:t.p>0?1+B.filter(function(o){return o.p>t.p}).length:null,n:B.length,t:t}}
 function goTab(t){tab=t;render();scrollTo(0,0)}
-function teamStrip(){var m=myTeam();return'<div class="card" style="display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:8px"><div><div class="mut" style="font-size:11px;letter-spacing:.1em;font-weight:800">'+esc(me.teamName||'')+' &middot; '+esc(me.team).toUpperCase()+'</div><div style="font-family:Anton;font-size:26px">RANK '+(m.r?'#'+m.r+'<span class="mut" style="font-size:14px"> of '+(m.n||36)+'</span>':'-')+'</div></div><div style="text-align:right"><div class="mut" style="font-size:11px;letter-spacing:.1em;font-weight:800">TEAM SCORE</div><div style="font-family:Anton;font-size:30px;color:var(--yl)">'+m.p+'</div></div></div><button class="btn alt" style="width:100%;margin-bottom:6px" onclick="goTab(\'aura\')">See the full leaderboard</button>'}
+function teamStrip(){var m=myTeam();return'<div class="card" style="display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:8px"><div><div class="mut" style="font-size:11px;letter-spacing:.1em;font-weight:800">'+esc(me.teamName||'')+' &middot; '+esc(me.team).toUpperCase()+'</div><div style="font-family:Montserrat;font-style:italic;font-weight:800;font-size:26px">RANK '+(m.r?'#'+m.r+'<span class="mut" style="font-size:14px"> of '+(m.n||36)+'</span>':'-')+'</div></div><div style="text-align:right"><div class="mut" style="font-size:11px;letter-spacing:.1em;font-weight:800">TEAM SCORE</div><div style="font-family:Montserrat;font-style:italic;font-weight:800;font-size:30px;color:var(--yl)">'+m.p+'</div></div></div><button class="btn alt" style="width:100%;margin-bottom:6px" onclick="goTab(\'aura\')">See the full leaderboard</button>'}
 function trank(){var B=DB.board();var k=me.team+'|'+(me.teamName||'');var t=B.filter(function(x){return x.k===k})[0];if(!t||!(t.p>0))return null;return 1+B.filter(function(o){return o.p>t.p}).length}
 setInterval(function(){if(me&&tab==='plan')render()},20000);
 function render(){
