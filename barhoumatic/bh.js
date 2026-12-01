@@ -42,18 +42,32 @@
   function serialCode(sn) { var h = String(sn || '').replace(/[^0-9a-f]/gi, '').toUpperCase(); return h ? 'NFC-' + h : ''; }
 
   var hasNFC = ('NDEFReader' in w) && w.isSecureContext;
+  var TAP_URL = 'https://houmahype.com/barhoumatic/?t=';   // what Write puts on the chip: a tap opens the player
   var isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
   /* ---------- NFC (Android Chrome): continuous listening until stop() ---------- */
   function NFC(onScan, onState) {
-    var ctrl = null, lastKey = '', lastAt = 0;
+    var ctrl = null, lastKey = '', lastAt = 0, reader = null, quietUntil = 0;
     this.running = function () { return !!ctrl; };
-    this.stop = function () { if (ctrl) { ctrl.abort(); ctrl = null; } onState && onState('stopped'); };
+    /** Write our own link on the chip that is touching the phone now (Android). */
+    this.writeUrl = function (url) {
+      if (!reader) return Promise.reject(new Error('NFC is not on'));
+      quietUntil = Date.now() + 4000;                                   // ignore the re-read right after writing
+      return reader.write({ records: [{ recordType: 'url', data: url }] }, { overwrite: true })
+        .then(function () { quietUntil = Date.now() + 2500; });
+    };
+    this.stop = function () { if (ctrl) { ctrl.abort(); ctrl = null; } reader = null; onState && onState('stopped'); };
+    /** Start by itself (no button) when this site already has NFC permission. */
+    this.autoStart = function () {
+      var self = this;
+      if (!hasNFC || !navigator.permissions) return Promise.resolve(false);
+      return navigator.permissions.query({ name: 'nfc' }).then(function (p) { return p.state === 'granted' ? self.start() : false; }).catch(function () { return false; });
+    };
     this.start = function () {
       if (!hasNFC) { onState && onState('unsupported'); return Promise.resolve(false); }
       if (ctrl) return Promise.resolve(true);
       ctrl = new AbortController();
-      var reader = new NDEFReader(), self = this;
+      reader = new NDEFReader(); var self = this;
       return reader.scan({ signal: ctrl.signal }).then(function () {
         onState && onState('listening');
         reader.onreadingerror = function () { onState && onState('readerror'); };
@@ -70,15 +84,15 @@
           texts.forEach(function (t) { var c = normCode(t); if (c && codes.indexOf(c) < 0) codes.push(c); });
           var sc = serialCode(ev.serialNumber); if (sc && codes.indexOf(sc) < 0) codes.push(sc);
           if (!codes.length) { onState && onState('empty'); return; }
-          var key = codes.join('|'), now = Date.now();
-          if (key === lastKey && now - lastAt < 2500) return;          // same tag still touching the phone
+          var key = sc || codes.join('|'), now = Date.now();
+          if (key === lastKey && (now - lastAt < 2500 || now < quietUntil)) return;   // same tag still touching the phone
           lastKey = key; lastAt = now;
           if (navigator.vibrate) navigator.vibrate(60);
-          onScan({ codes: codes, via: 'NFC', raw: texts[0] || ev.serialNumber || '' });
+          onScan({ codes: codes, via: 'NFC', serial: sc, raw: texts[0] || ev.serialNumber || '' });
         };
         return true;
       }).catch(function (err) {
-        ctrl = null;
+        ctrl = null; reader = null;
         onState && onState(err && err.name === 'NotAllowedError' ? 'denied' : 'error', err);
         return false;
       });
@@ -148,5 +162,5 @@
   }
 
   w.BH = { $: $, esc: esc, show: show, rid: rid, store: store, api: api, normCode: normCode, serialCode: serialCode,
-           hasNFC: hasNFC, isIOS: isIOS, NFC: NFC, QR: QR, fmtErr: fmtErr, API_URL: API_URL };
+           hasNFC: hasNFC, isIOS: isIOS, TAP_URL: TAP_URL, NFC: NFC, QR: QR, fmtErr: fmtErr, API_URL: API_URL };
 })(window);
