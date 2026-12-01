@@ -28,50 +28,55 @@
 
   <!-- my screen -->
   <section id="meBox" class="hidden">
-    <div>
-      <p class="sub" id="meId"></p>
+    <div class="pass" id="pass">
+      <div class="wm" id="passWm">Barhoumatic</div>
+      <div class="top"><span class="tag" id="meCamp">No camp yet</span><span class="pid" id="meId"></span></div>
       <h1 id="meName"></h1>
-      <p style="margin:6px 0 0"><span id="meCamp" class="pill"></span> <span class="muted" id="meTeam"></span></p>
+      <p class="team" id="meTeam"></p>
+      <div class="cut"></div>
+      <div class="money">
+        <div><small>My Barhams</small><div class="big" id="meBarhams">–</div></div>
+        <p class="note" id="meBarhamsNote"></p>
+      </div>
     </div>
 
-    <div class="card" style="margin-top:14px">
-      <p class="muted">My Barhams</p>
-      <div class="big" id="meBarhams">–</div>
-      <p class="muted" id="meBarhamsNote" style="margin-top:6px"></p>
-    </div>
-
-    <div class="card" id="stCard" style="margin-top:12px">
-      <p class="muted" id="stRound">Stations</p>
-      <div class="grid2" style="margin-top:6px">
-        <div class="stat"><span class="muted" id="stNowLbl">Now</span><div class="station" id="stNow">–</div></div>
-        <div class="stat"><span class="muted" id="stNextLbl">Next</span><div class="station" id="stNext">–</div></div>
+    <div class="card" id="stCard" style="margin-top:14px">
+      <p class="sec" id="stRound">Stations</p>
+      <div class="stations">
+        <div class="st-now"><span id="stNowLbl">Now</span><div class="station" id="stNow">–</div></div>
+        <div class="st-next"><span id="stNextLbl">Next</span><div class="station" id="stNext">–</div></div>
       </div>
     </div>
 
     <div class="card" id="tlCard" style="margin-top:12px">
-      <p class="muted">Your team leader</p>
-      <div class="row" style="align-items:center;margin-top:4px">
-        <b id="tlName" style="font-size:19px">–</b>
-        <a class="btn small blue hidden" id="tlCall" style="flex:0 0 auto;width:auto" href="#">📞 Call</a>
+      <p class="sec">Your team leader</p>
+      <div class="leader">
+        <div class="av" id="tlAv">?</div>
+        <div style="flex:1;min-width:0"><b id="tlName" style="font-size:18px">–</b><p class="muted" id="tlPhone" style="margin-top:2px"></p></div>
+        <a class="btn small hidden" id="tlCall" style="flex:0 0 auto;width:auto;background:var(--accent,var(--card2));border-color:transparent;color:#fff" href="#">📞 Call</a>
       </div>
-      <p class="muted" id="tlPhone" style="margin-top:4px"></p>
-    </div>
-
-    <div class="grid2" style="margin-top:12px">
-      <div class="stat"><span class="muted">Team points</span><b id="mePoints">–</b></div>
-      <div class="stat"><span class="muted">Team rank</span><b id="meRank">–</b></div>
-    </div>
-    <div class="grid2" style="margin-top:8px">
-      <div class="stat"><span class="muted">MaZoo total</span><b id="campM">–</b></div>
-      <div class="stat"><span class="muted">WiSoo total</span><b id="campW">–</b></div>
     </div>
 
     <div class="card" style="margin-top:12px">
-      <h2>My Barhams history</h2>
+      <p class="sec">My team</p>
+      <div class="grid2">
+        <div class="stat"><span class="muted">Team points</span><b id="mePoints">–</b></div>
+        <div class="stat"><span class="muted">Team rank</span><b id="meRank">–</b></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <p class="sec">MaZoo vs WiSoo</p>
+      <div class="vsrow"><div class="m"><small>MaZoo</small><span id="campM">–</span></div><div class="w" style="text-align:right"><small>WiSoo</small><span id="campW">–</span></div></div>
+      <div class="vs"><i class="m" id="vsM" style="width:50%"></i><i class="w" id="vsW" style="width:50%"></i></div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <p class="sec">My Barhams history</p>
       <ul class="hist" id="histB"><li><span class="muted">Nothing yet</span><span></span></li></ul>
     </div>
     <div class="card" style="margin-top:12px">
-      <h2>My team's points</h2>
+      <p class="sec">My team's points</p>
       <ul class="hist" id="histP"><li><span class="muted">No points yet</span><span></span></li></ul>
     </div>
 
@@ -89,13 +94,14 @@
   function render(me) {
     $('meId').textContent = me.id;
     $('meName').textContent = me.name;
-    var camp = $('meCamp'); camp.textContent = me.camp || 'No camp yet'; camp.className = 'pill ' + (me.camp || 'none');
+    $('meCamp').textContent = me.camp ? 'Camp ' + me.camp : 'No camp yet'; $('passWm').textContent = me.camp || 'Barhoumatic';
+    var tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = me.camp === 'MaZoo' ? '#e5383b' : me.camp === 'WiSoo' ? '#2f7bff' : '#0d0d12';
     document.body.classList.remove('camp-MaZoo', 'camp-WiSoo'); if (me.camp) document.body.classList.add('camp-' + me.camp);
     var inf = me.info || {};
     if (!inf.round) { $('stRound').textContent = 'Rounds have not started yet'; $('stNowLbl').textContent = 'Now'; $('stNow').textContent = '—'; $('stNextLbl').textContent = 'First station (round 1)'; }
     else { $('stRound').textContent = 'Round ' + inf.round + ' is on'; $('stNowLbl').textContent = 'Now (round ' + inf.round + ')'; $('stNow').textContent = inf.now || 'Not set yet'; $('stNextLbl').textContent = 'Next (round ' + inf.nextRound + ')'; }
     $('stNext').textContent = inf.next || (inf.round ? 'Last round 🎉' : 'Not set yet');
-    $('tlName').textContent = inf.leader || 'Not set yet';
+    $('tlName').textContent = inf.leader || 'Not set yet'; $('tlAv').textContent = inf.leader ? inf.leader.trim().charAt(0).toUpperCase() : '?';
     var ph = String(inf.leaderPhone || '').replace(/[^\d+]/g, '');
     $('tlPhone').textContent = inf.leaderPhone || '';
     BH.show('tlCall', !!ph); if (ph) $('tlCall').href = 'tel:' + ph;
@@ -106,6 +112,8 @@
     $('meRank').textContent = '#' + me.rank + ' of ' + me.teamsTotal;
     $('campM').textContent = (me.camps && me.camps.MaZoo) || 0;
     $('campW').textContent = (me.camps && me.camps.WiSoo) || 0;
+    var cm = Number(me.camps && me.camps.MaZoo) || 0, cw = Number(me.camps && me.camps.WiSoo) || 0, ct = cm + cw;
+    $('vsM').style.width = (ct ? Math.max(4, Math.round(cm * 100 / ct)) : 50) + '%'; $('vsW').style.width = (ct ? Math.max(4, 100 - Math.round(cm * 100 / ct)) : 50) + '%';
     $('histB').innerHTML = (me.history || []).length ? me.history.map(function (h) {
       var tm = (String(h.time).match(/\d{1,2}:\d{2}/) || [''])[0];
       return '<li><span>' + BH.esc(tm) + ' · ' + BH.esc(h.item) + '</span><span class="' + (h.amount < 0 ? 'minus' : 'plus') + '">' + (h.amount > 0 ? '+' : '') + h.amount + '</span></li>';
@@ -132,7 +140,7 @@
 
   $('loginForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    var id = $('pid').value.trim().toUpperCase(), pin = $('pin').value.trim();
+    var id = BH.cleanId($('pid').value), pin = BH.cleanPin($('pin').value);
     BH.show('loginMsg', false);
     if (!/^[MWX]\d{3}$/.test(id)) { $('loginMsg').textContent = 'Player ID looks like M001, W012 or X003.'; BH.show('loginMsg', true); return; }
     if (!/^\d{6}$/.test(pin)) { $('loginMsg').textContent = 'The password is 6 digits.'; BH.show('loginMsg', true); return; }
