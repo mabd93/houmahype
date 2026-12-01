@@ -28,6 +28,9 @@
   <section id="appBox" class="hidden">
     <div><h1>Organisers</h1><p class="sub" id="who"></p></div>
 
+    <!-- rounds -->
+    <div class="card hidden" id="roundCard"></div>
+
     <!-- scan -->
     <div class="card" id="scanCard">
       <div class="row">
@@ -86,7 +89,7 @@
   var $ = BH.$, KEY = 'bh_staff', S = null, B = null, cur = null, busy = false, last = null;
 
   /* ---------- login ---------- */
-  function logout() { BH.store(KEY, null); S = null; nfc.stop(); qr.stop(); BH.show('appBox', false); BH.show('logout', false); BH.show('loginBox', true); }
+  function logout() { clearInterval(rTimer); R = null; lastRound = null; BH.store(KEY, null); S = null; nfc.stop(); qr.stop(); BH.show('appBox', false); BH.show('logout', false); BH.show('loginBox', true); }
   $('aid').addEventListener('input', function () { this.value = this.value.toUpperCase(); });
   $('loginForm').addEventListener('submit', function (e) {
     e.preventDefault(); BH.show('loginMsg', false); $('loginBtn').disabled = true;
@@ -109,10 +112,73 @@
       $('who').textContent = r.me.name + ' · ' + r.me.role.replace('_', ' ').toLowerCase() + (can.length ? ' · can ' + can.join(', ') : ' · view only');
       buildButtons();
       nfc.autoStart();
+      roundStartPolling(r.me);
       var t = (location.search.match(/[?&]t=([^&]+)/) || [])[1];
       if (t) { history.replaceState(null, '', location.pathname); onScan({ codes: [BH.normCode(decodeURIComponent(t))], via: 'link' }); }
     });
   }
+
+  /* ---------- rounds: admin starts, team leaders press finished ---------- */
+  var R = null, rTimer = null, lastRound = null, rBusy = false, rConfirm = false;
+  function hhmm(iso) { return (String(iso || '').match(/T(\d{2}:\d{2})/) || ['', ''])[1]; }
+  function roundPoll() {
+    if (!S || document.visibilityState === 'hidden' || rBusy) return;
+    BH.api('round.status', { session: S.session }).then(function (r) {
+      if (r.ok) renderRound(r); else if (r.code === 'SESSION_EXPIRED') logout();
+    });
+  }
+  function roundSend(action, data) {
+    if (rBusy) return; rBusy = true;
+    BH.api(action, Object.assign({ session: S.session }, data)).then(function (r) {
+      rBusy = false; rConfirm = false;
+      if (r.ok) return renderRound(r);
+      if (r.code === 'SESSION_EXPIRED') return logout();
+      $('roundMsg') && ($('roundMsg').innerHTML = '<div class="msg ' + (r.code === 'NETWORK' ? 'warn' : 'err') + '" style="margin-top:8px">' + BH.esc(BH.fmtErr(r)) + '</div>');
+      setTimeout(roundPoll, 1500);
+    });
+  }
+  function renderRound(r) {
+    var first = R === null; R = r; BH.show('roundCard', true);
+    if (!first && r.round !== lastRound && r.state === 'RUNNING') {
+      if (navigator.vibrate) navigator.vibrate([300, 120, 300]);
+      $('roundCard').classList.add('listening'); setTimeout(function () { $('roundCard').classList.remove('listening'); }, 6000);
+    }
+    lastRound = r.round;
+    var h = '';
+    if (!r.round) h += '<h2>⏳ Rounds have not started yet</h2><p class="muted">The admin will start round 1 for all games at the same time.</p>';
+    else {
+      h += '<h2>' + (r.allDone ? '🏁 Round ' + r.round + ' — all games finished' : '▶ Round ' + r.round + ' is on') + '</h2>';
+      h += '<p class="muted">Started ' + hhmm(r.startedAt) + ' by ' + BH.esc(r.startedBy) + ' · ' + r.doneCount + ' / ' + r.total + ' team leaders finished</p>';
+      h += '<div style="height:8px;border-radius:8px;background:var(--card2);margin-top:8px;overflow:hidden"><div style="height:100%;width:' + (r.total ? Math.round(100 * r.doneCount / r.total) : 0) + '%;background:var(--ok)"></div></div>';
+    }
+    if (r.iAmLeader && r.round && r.state === 'RUNNING') {
+      h += r.myDone
+        ? '<div class="msg ok" style="margin-top:10px">✓ You pressed finished for round ' + r.round + '. Wait — the admin starts the next round for everyone.</div><button class="btn small" id="rUndo" style="margin-top:8px">Undo (pressed by mistake)</button>'
+        : '<button class="btn go" id="rDone" style="margin-top:12px;font-size:19px;padding:18px">✅ Our game is finished</button>';
+    }
+    if (r.isAdmin) {
+      if (r.leaders.length) h += '<ul class="hist" style="margin-top:10px">' + r.leaders.map(function (l) {
+        return '<li><span>' + BH.esc(l.id + ' · ' + l.name) + '</span><span class="' + (l.done ? 'plus' : 'muted') + '">' + (l.done ? '✓ ' + hhmm(l.done) : '⏳ playing') + '</span></li>'; }).join('') + '</ul>';
+      var next = (r.round || 0) + 1;
+      if (!r.round || r.allDone) h += '<button class="btn primary" id="rStart" style="margin-top:12px;font-size:18px;padding:16px">▶ Start round ' + next + ' for everyone</button>';
+      else if (rConfirm) h += '<div class="msg warn" style="margin-top:10px">' + (r.total - r.doneCount) + ' team leader(s) have not finished. Start round ' + next + ' anyway?</div><div class="row" style="margin-top:8px"><button class="btn red" id="rForce">Yes, start now</button><button class="btn" id="rNo">Wait</button></div>';
+      else h += '<button class="btn small" id="rAsk" style="margin-top:12px">Start round ' + next + ' anyway…</button>';
+    }
+    h += '<div id="roundMsg"></div>';
+    $('roundCard').innerHTML = h;
+    var bind = function (id, fn) { var e = $(id); if (e) e.onclick = fn; };
+    bind('rDone', function () { roundSend('round.done', { round: R.round }); });
+    bind('rUndo', function () { roundSend('round.done', { round: R.round, undo: true }); });
+    bind('rStart', function () { roundSend('round.start', { expect: R.round }); });
+    bind('rAsk', function () { rConfirm = true; renderRound(R); });
+    bind('rNo', function () { rConfirm = false; renderRound(R); });
+    bind('rForce', function () { roundSend('round.start', { expect: R.round, force: true }); });
+  }
+  function roundStartPolling(me) {
+    clearInterval(rTimer); roundPoll();
+    rTimer = setInterval(roundPoll, me.role === 'ADMIN' || me.role === 'TEAM_LEADER' ? 8000 : 20000);
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') roundPoll(); });
 
   /* ---------- buttons from the price list / games ---------- */
   var products = [], games = [];
