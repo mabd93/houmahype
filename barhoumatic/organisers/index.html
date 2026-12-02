@@ -313,7 +313,7 @@
   /* ---------- scanning ---------- */
   var nfc = new BH.NFC(onScan, function (st, err) {
     var t = { listening: '📶 NFC on — hold a bracelet to the back of the phone. It stays on for the next one.', stopped: '', unsupported: 'No Web NFC here.',
-      denied: 'NFC permission blocked. Allow NFC for this site in Chrome, and turn NFC on in phone settings.', error: 'NFC error: ' + (err && err.message || 'is NFC on?'),
+      denied: 'NFC is blocked for this site. In Chrome tap the icon left of houmahype.com in the address bar → Permissions → NFC → Allow (or Chrome ⋮ → Settings → Site settings → NFC devices → remove houmahype.com from Blocked). Then reload this page.', error: 'NFC error: ' + (err && err.message || 'is NFC on?'),
       readerror: 'Could not read that tag — hold it still.', empty: 'Empty tag — scan its QR instead.' }[st];
     $('nfcState').textContent = t || '';
     $('nfcBtn').textContent = nfc.running() ? '⏹ Stop NFC' : '📶 Start NFC';
