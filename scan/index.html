@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0d12">
+<title>? Hunt · Barhoumatic Event IV</title>
+<link rel="stylesheet" href="/barhoumatic/bh.css">
+</head>
+<body>
+<main>
+  <header class="top"><a href="/barhoumatic/participants/">← My Barhams</a><button id="logout" class="hidden" type="button">Not you? Log out</button></header>
+
+  <div class="pass" style="text-align:center">
+    <div class="wm">?</div>
+    <p class="tag" style="display:inline-block;margin:0">Barhoumatic Event IV</p>
+    <h1 style="font-size:30px">❓ The ? Hunt</h1>
+    <p class="team">Every ? hides a QR. Some give Barhams, a few give a Red Bull.</p>
+  </div>
+
+  <!-- login (once per phone) -->
+  <section id="loginBox" class="hidden">
+    <form id="loginForm" class="card" autocomplete="on">
+      <p class="sec">Log in once to claim</p>
+      <p class="muted">Use the Player ID and password your organiser gave you. Your phone remembers you for the next ?.</p>
+      <label for="pid">Player ID</label>
+      <input id="pid" name="username" autocomplete="username" placeholder="M001" autocapitalize="characters" required maxlength="5">
+      <label for="pin">Password</label>
+      <input id="pin" name="password" type="password" autocomplete="current-password" inputmode="numeric" placeholder="6 digits" required maxlength="6">
+      <p id="loginMsg" class="msg err hidden" style="margin-top:12px"></p>
+      <button class="btn primary" style="margin-top:14px" id="loginBtn">Log in and check my ?</button>
+    </form>
+  </section>
+
+  <section id="busy" class="card hidden" style="text-align:center"><p class="listening" style="font-size:18px;font-weight:700;margin:8px 0">Checking your ? …</p></section>
+
+  <section id="out" class="hidden"></section>
+
+  <a class="btn" href="/barhoumatic/participants/" id="myBtn">💰 My Barhams</a>
+  <footer>Each winning code can be claimed once only.</footer>
+</main>
+
+<script src="/barhoumatic/bh.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = BH.$, KEY = 'bh_player';
+  var raw = (location.search.match(/[?&]c=([^&#]+)/) || [])[1] || '';
+  var code = decodeURIComponent(raw).replace(/[^A-Za-z0-9_-]/g, '').toUpperCase();
+
+  function show(html, cls) { $('out').innerHTML = '<div class="result ' + cls + '">' + html + '</div>'; BH.show('out', true); BH.show('busy', false); }
+  function result(r) {
+    if (r.result === 'BARHAMS') show('<div class="emo">🎉</div><h1>+' + r.barhams + ' Barhams</h1><p style="margin:0;font-weight:700">They are already in your wallet.</p>' +
+      (r.balance !== undefined ? '<p style="margin:10px 0 0">Your Barhams now: <b>' + r.balance + '</b></p>' : ''), 'win');
+    else if (r.result === 'REDBULL') show('<div class="emo">🥤</div><h1>You won a Red Bull!</h1><p style="margin:0">Show this code to an organiser:</p><div class="pickup">' + BH.esc(r.pickup) + '</div><p style="margin:0;font-size:13px;opacity:.85">Take a screenshot so you don\'t lose it.</p>', 'rb');
+    else show('<div class="emo">🙈</div><h1>Better luck next time</h1><p class="muted" style="margin:0">Keep hunting — find another ?</p>', 'lose');
+  }
+  function logout() { BH.store(KEY, null); BH.show('logout', false); BH.show('out', false); BH.show('loginBox', true); }
+
+  function claim() {
+    var s = BH.store(KEY);
+    if (!s) return logout();
+    if (!code) { show('<div class="emo">❓</div><h1>Scan a ? QR code</h1><p class="muted" style="margin:0">Open your phone camera and point it at one of the QR codes on a question mark.</p>', 'lose'); return; }
+    BH.show('loginBox', false); BH.show('logout', true);
+    var done = BH.store('bh_hunt_' + code);
+    if (done && done.p === s.id && done.r) return result(done.r);        // already checked on this phone
+    var rid = (done && done.rid) || BH.rid();
+    BH.store('bh_hunt_' + code, { p: s.id, rid: rid });
+    BH.show('busy', true); BH.show('out', false);
+    BH.api('hunt.claim', { session: s.session, code: code, requestId: rid }).then(function (r) {
+      if (!r.ok) {
+        if (r.code === 'SESSION_EXPIRED') { BH.show('busy', false); return logout(); }
+        show('<div class="emo">⚠️</div><h1>Try again</h1><p class="muted" style="margin:0">' + BH.esc(BH.fmtErr(r)) + '</p><button class="btn" type="button" id="again" style="margin-top:14px">↻ Try again</button>', 'lose');
+        $('again').addEventListener('click', claim); return;
+      }
+      BH.store('bh_hunt_' + code, { p: s.id, rid: rid, r: { result: r.result, barhams: r.barhams, pickup: r.pickup, balance: r.balance } });
+      result(r);
+    });
+  }
+
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var id = BH.cleanId($('pid').value), pin = BH.cleanPin($('pin').value);
+    BH.show('loginMsg', false);
+    if (!/^[MWX]\d{3}$/.test(id)) { $('loginMsg').textContent = 'Player ID looks like M001, W012 or X003.'; BH.show('loginMsg', true); return; }
+    if (!/^\d{6}$/.test(pin)) { $('loginMsg').textContent = 'The password is 6 digits.'; BH.show('loginMsg', true); return; }
+    $('loginBtn').disabled = true; $('loginBtn').textContent = 'Logging in…';
+    BH.api('player.login', { playerId: id, pin: pin }).then(function (r) {
+      $('loginBtn').disabled = false; $('loginBtn').textContent = 'Log in and check my ?';
+      if (!r.ok) { $('loginMsg').textContent = BH.fmtErr(r); BH.show('loginMsg', true); return; }
+      BH.store(KEY, { session: r.session, id: id }); $('pin').value = '';
+      claim();
+    });
+  });
+  $('pid').addEventListener('input', function () { this.value = this.value.toUpperCase(); });
+  $('logout').addEventListener('click', logout);
+  claim();
+})();
+</script>
+</body>
+</html>
