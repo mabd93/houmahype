@@ -117,3 +117,15 @@ body.camp-MaZoo .stat b, body.camp-WiSoo .stat b { color:var(--accentInk); }
 .pill.MaZoo { background:#e5383b; color:#fff; } .pill.WiSoo { background:#2f7bff; color:#fff; }
 .tint-MaZoo .pill, .tint-WiSoo .pill { background:rgba(0,0,0,.25); color:#fff; }
 .campflag { font-size:11px; font-weight:900; letter-spacing:.14em; text-transform:uppercase; }
+/* organiser header: big name */
+.whoName { font-size:34px; font-weight:900; line-height:1.1; margin:0 0 4px; letter-spacing:-.5px; word-break:break-word; }
+.adminTag { display:inline-block; vertical-align:middle; font-size:12px; font-weight:900; letter-spacing:.12em; padding:4px 9px; border-radius:99px;
+  background:linear-gradient(90deg,#e5383b,#2f7bff); color:#fff; position:relative; top:-4px; }
+/* scan result */
+.result { text-align:center; padding:34px 18px; border-radius:22px; position:relative; overflow:hidden; }
+.result .emo { font-size:64px; line-height:1; }
+.result h1 { font-size:30px; margin:14px 0 6px; }
+.result.lose { background:var(--card); border:1px solid var(--line); }
+.result.win { background:#2ec27e; color:#06240f; }
+.result.rb { background:#1d3b8f; color:#fff; }
+.result .pickup { font-size:44px; font-weight:900; letter-spacing:2px; margin:10px 0; background:#fff; color:#1d3b8f; border-radius:14px; padding:8px 0; }
