@@ -172,7 +172,7 @@
      to this page (?tagid=...). Works on every bracelet, even blank ones (we use the chip's serial number). */
   function iosRead(extra) {
     store('bh_iosread', { page: location.pathname, at: Date.now(), extra: extra || null });
-    var back = location.origin + location.pathname + '?nfc=1';
+    var back = location.origin + location.pathname + '?tagid={serialnumber}';   // NFC Helper fills {serialnumber}
     go('nfchelper://read?callback=' + back);
   }
   function iosReadResult() {
