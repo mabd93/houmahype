@@ -152,7 +152,13 @@
     $('nfcBtn').textContent = nfc.running() ? '⏹ Stop NFC' : '📶 Tap NFC';
     $('nfcBtn').classList.toggle('listening', nfc.running());
   });
-  var qr = new BH.QR($('scanBox'), onScan, function (st, err) {
+  // iPhone: no NFC in Safari -> the camera is the reader. It opens by itself and stays ready for the next bracelet.
+  var camAuto = !BH.hasNFC && BH.isIOS, lastQR = '';
+  function camNext(ms) { if (camAuto && S) setTimeout(function () { if (!qr.running()) qr.start(); }, ms || 1200); }
+  var qr = new BH.QR($('scanBox'), function (s) {
+    if (camAuto && s.codes[0] === lastQR) { camNext(600); return; }   // same bracelet still in front of the camera
+    lastQR = s.codes[0]; onScan(s);
+  }, function (st, err) {
     if (st === 'camera') $('nfcState').textContent = 'Camera not available: ' + (err && err.message || 'allow the camera for this site');
     if (st === 'noqr') $('nfcState').textContent = 'QR reader could not load. Type the link instead.';
     $('qrBtn').textContent = qr.running() ? '⏹ Stop camera' : '📷 Scan QR';
@@ -165,7 +171,7 @@
   $('manualBtn').addEventListener('click', function () { var c = BH.normCode($('manual').value); if (c) { $('manual').value = ''; onScan({ codes: [c], via: 'typed', raw: c }); } });
   if (!BH.hasNFC) {
     BH.show('chipLbl', false);
-    if (BH.isIOS) { $('nfcBtn').textContent = '📶 Tap NFC (iPhone)'; $('nfcState').textContent = 'iPhone (no app): press 📶 Tap NFC (iPhone), then hold the bracelet at the top of the iPhone and tap the banner that appears. Safari links it.'; }
+    if (BH.isIOS) { BH.show('nfcBtn', false); $('nfcState').textContent = '📷 iPhone: the camera opens by itself. Point it at the bracelet\'s QR code — it links and moves to the next player.'; }
     else { $('nfcBtn').disabled = true; $('nfcState').textContent = 'No Web NFC here. Use Android + Chrome for NFC, or 📷 Scan QR.'; }
   }
 
@@ -254,6 +260,7 @@
       var html = '✓ Linked to <b>' + BH.esc(p.id + ' ' + p.name) + '</b>' + (nx ? '<br>Next: ' + BH.esc(nx.id + ' ' + nx.name) : '<br>All done 🎉');
       if (navigator.vibrate) navigator.vibrate([60, 60, 60]);
       pick(nx); alertMsg('ok', html);
+      camNext(1500);
       if (r.moved) load();   // another player lost this bracelet: refresh their status
     });
   }
@@ -263,6 +270,7 @@
     $('who').textContent = 'Logged in as ' + S.me.name + ' (admin)';
     load();
     nfc.autoStart();
+    camNext(300);
   }
   var saved = BH.store(KEY);
   if (saved && saved.me && saved.me.perms && saved.me.perms.admin) { S = saved; start(); }
