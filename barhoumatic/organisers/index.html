@@ -128,7 +128,6 @@
       iosReadBack();
       buildButtons();
       nfc.autoStart();
-      if (!BH.hasNFC && BH.isIOS && !/[?&]t=/.test(location.search)) setTimeout(function () { if (!qr.running()) qr.start(); }, 300);
       roundStartPolling(r.me);
       var t = (location.search.match(/[?&]t=([^&]+)/) || [])[1];
       if (t) { history.replaceState(null, '', location.pathname); onScan({ codes: [BH.normCode(decodeURIComponent(t))], via: 'link' }); }
@@ -327,7 +326,7 @@
   $('nfcBtn').addEventListener('click', function () { if (!BH.hasNFC && BH.isIOS) { $('nfcState').innerHTML = '<b>Hold the bracelet at the top of the iPhone now</b> and tap the banner that appears — Safari opens the player.'; return; } if (nfc.running()) nfc.stop(); else { qr.stop(); nfc.start(); } });
   $('qrBtn').addEventListener('click', function () { if (qr.running()) qr.stop(); else qr.start(); });
   if (!BH.hasNFC) {
-    if (BH.isIOS) { BH.show('nfcBtn', false); $('nfcState').textContent = '📷 iPhone: the camera opens by itself. Point it at the bracelet\'s QR code. After each player, press 📷 Scan QR for the next one.'; }
+    if (BH.isIOS) { BH.show('nfcBtn', false); $('nfcState').textContent = '📶 iPhone (no app): hold the bracelet at the top of the iPhone, then tap the banner that drops down — the player opens here.'; }
     else { $('nfcBtn').disabled = true; $('nfcState').textContent = 'No NFC in this browser. Use 📷 Scan QR (or Android + Chrome for NFC).'; }
   }
   function iosReadBack() {
