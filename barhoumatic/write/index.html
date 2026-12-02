@@ -153,7 +153,7 @@
     $('nfcBtn').classList.toggle('listening', nfc.running());
   });
   // iPhone: no NFC in Safari -> the camera is the reader. It opens by itself and stays ready for the next bracelet.
-  var camAuto = !BH.hasNFC && BH.isIOS, lastQR = '';
+  var camAuto = false, lastQR = '';   // (bracelets have no QR: iPhones use tap + banner)
   function camNext(ms) { if (camAuto && S) setTimeout(function () { if (!qr.running()) qr.start(); }, ms || 1200); }
   var qr = new BH.QR($('scanBox'), function (s) {
     if (camAuto && s.codes[0] === lastQR) { camNext(600); return; }   // same bracelet still in front of the camera
@@ -171,7 +171,7 @@
   $('manualBtn').addEventListener('click', function () { var c = BH.normCode($('manual').value); if (c) { $('manual').value = ''; onScan({ codes: [c], via: 'typed', raw: c }); } });
   if (!BH.hasNFC) {
     BH.show('chipLbl', false);
-    if (BH.isIOS) { BH.show('nfcBtn', false); $('nfcState').textContent = '📷 iPhone: the camera opens by itself. Point it at the bracelet\'s QR code — it links and moves to the next player.'; }
+    if (BH.isIOS) { $('nfcBtn').textContent = '📶 Tap NFC (iPhone)'; $('nfcState').textContent = 'iPhone (no app): press 📶 Tap NFC (iPhone), hold the bracelet at the top of the iPhone, tap the banner — Safari links it.'; }
     else { $('nfcBtn').disabled = true; $('nfcState').textContent = 'No Web NFC here. Use Android + Chrome for NFC, or 📷 Scan QR.'; }
   }
 
@@ -213,7 +213,7 @@
   function writeChip(s) {
     if (s.via !== 'NFC' || !s.serial || !$('writeChip').checked) return;
     $('chipState').textContent = '✍️ Writing our link on the chip — keep the bracelet on the phone…';
-    nfc.writeUrl(BH.TAP_URL + encodeURIComponent(s.serial)).then(function () {
+    nfc.writeUrl(BH.TAP_URL + BH.serialCode(s.serial)).then(function () {
       $('chipState').textContent = '✓ Chip now opens houmahype.com when tapped (' + s.serial + ').';
     }).catch(function (e) {
       $('chipState').textContent = '⚠️ Could not write the chip (' + (e && e.name === 'NotAllowedError' ? 'it is locked' : 'moved away too fast?') + '). The bracelet still works when staff tap it inside the Organisers page.';
