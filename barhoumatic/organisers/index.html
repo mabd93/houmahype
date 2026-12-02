@@ -45,7 +45,7 @@
     <div class="card" id="scanCard">
       <div class="row">
         <button class="btn blue" id="nfcBtn" type="button">📶 Start NFC</button>
-        <button class="btn" id="qrBtn" type="button">📷 Scan QR</button>
+        <button class="btn hidden" id="qrBtn" type="button">📷 Scan QR</button>
       </div>
       <div id="scanBox" class="scanbox hidden" style="margin-top:10px"></div>
       <p id="nfcState" class="muted" style="margin-top:8px"></p>
@@ -327,7 +327,7 @@
   $('qrBtn').addEventListener('click', function () { if (qr.running()) qr.stop(); else qr.start(); });
   if (!BH.hasNFC) {
     if (BH.isIOS) { BH.show('nfcBtn', false); $('nfcState').textContent = '📶 iPhone (no app): hold the bracelet at the top of the iPhone, then tap the banner that drops down — the player opens here.'; }
-    else { $('nfcBtn').disabled = true; $('nfcState').textContent = 'No NFC in this browser. Use 📷 Scan QR (or Android + Chrome for NFC).'; }
+    else { $('nfcBtn').disabled = true; $('nfcState').textContent = 'No NFC in this browser. Use an Android phone (Chrome) or an iPhone.'; }
   }
   function iosReadBack() {
     var r = BH.iosReadResult(); if (!r) return;
