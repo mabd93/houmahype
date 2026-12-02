@@ -164,7 +164,7 @@
   $('manualBtn').addEventListener('click', function () { var c = BH.normCode($('manual').value); if (c) { $('manual').value = ''; onScan({ codes: [c], via: 'typed', raw: c }); } });
   if (!BH.hasNFC) {
     BH.show('chipLbl', false);
-    if (BH.isIOS) { $('nfcBtn').textContent = '📶 Tap NFC (iPhone)'; BH.show('iosBox', true); $('nfcState').textContent = 'iPhone: press 📶 Tap NFC — NFC Helper reads the bracelet and brings you straight back here, linked.'; }
+    if (BH.isIOS) { $('nfcBtn').textContent = '📶 Tap NFC (iPhone)'; $('nfcState').textContent = 'iPhone: press 📶 Tap NFC (iPhone), tap Open, then hold the bracelet at the top of the iPhone. NFC Helper reads it and brings you back here, linked.'; }
     else { $('nfcBtn').disabled = true; $('nfcState').textContent = 'No Web NFC here. Use Android + Chrome for NFC, or 📷 Scan QR.'; }
   }
 
