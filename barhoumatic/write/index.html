@@ -164,14 +164,14 @@
     $('qrBtn').textContent = qr.running() ? '⏹ Stop camera' : '📷 Scan QR';
   });
   $('nfcBtn').addEventListener('click', function () {
-    if (!BH.hasNFC && BH.isIOS) { if (!cur) { alertMsg('warn', 'Choose a player first.'); return; } iosWriteLink(); return; }
+    if (!BH.hasNFC && BH.isIOS) { if (!cur) { alertMsg('warn', 'Choose a player first.'); return; } $('nfcState').innerHTML = '<b>Opening NFC Helper for ' + BH.esc(cur.id + ' ' + cur.name) + '…</b> Tap Open, then hold the bracelet at the top of the iPhone.'; BH.iosRead({ pid: cur.id }); return; }
     if (nfc.running()) nfc.stop(); else { qr.stop(); nfc.start(); }
   });
   $('qrBtn').addEventListener('click', function () { if (qr.running()) qr.stop(); else qr.start(); });
   $('manualBtn').addEventListener('click', function () { var c = BH.normCode($('manual').value); if (c) { $('manual').value = ''; onScan({ codes: [c], via: 'typed', raw: c }); } });
   if (!BH.hasNFC) {
     BH.show('chipLbl', false);
-    if (BH.isIOS) { $('nfcBtn').textContent = '📶 Tap NFC (iPhone)'; $('nfcState').textContent = 'iPhone: press 📶 Tap NFC (iPhone), tap Open, hold the bracelet at the top of the iPhone. NFC Helper saves our link on it and you come back here, linked. After that, a tap + banner opens the player — no app.'; }
+    if (BH.isIOS) { $('nfcBtn').textContent = '📶 Tap NFC (iPhone)'; $('nfcState').textContent = 'iPhone: press 📶 Tap NFC (iPhone), tap Open, hold the bracelet at the top of the iPhone. NFC Helper reads it and you come back here, linked.'; }
     else { $('nfcBtn').disabled = true; $('nfcState').textContent = 'No NFC in this browser. Use an Android phone (Chrome) or an iPhone.'; }
   }
 
