@@ -26,7 +26,17 @@
   </section>
 
   <section id="appBox" class="hidden">
-    <div><h1>Organisers</h1><p class="sub" id="who"></p></div>
+    <div class="whoBox"><p class="sec" style="margin:0 0 2px">Organisers</p><h1 class="whoName" id="whoName">…</h1><p class="sub" id="who"></p></div>
+
+    <!-- ? hunt: Red Bull pickup (wallet staff + admin) -->
+    <div class="card hidden" id="rbCard">
+      <p class="sec">🥤 ? Hunt · Red Bull pickup</p>
+      <div class="row"><input id="rbCode" placeholder="RB-4821" autocapitalize="characters" inputmode="text" style="flex:2"><button class="btn small" type="button" id="rbCheck" style="flex:1">Check</button></div>
+      <div id="rbOut" class="hidden" style="margin-top:10px"></div>
+    </div>
+
+    <!-- ? hunt: admin summary -->
+    <div class="card hidden" id="huntCard"></div>
 
     <!-- rounds -->
     <div class="card hidden" id="roundCard"></div>
@@ -111,12 +121,53 @@
       B = r; S.me = r.me; BH.store(KEY, S);
       var pm = r.me.perms, can = [];
       if (pm.wallet) can.push('charge'); if (pm.score) can.push('add points'); if (pm.credit) can.push('add Barhams');
-      $('who').textContent = r.me.name + ' · ' + r.me.role.replace('_', ' ').toLowerCase() + (can.length ? ' · can ' + can.join(', ') : ' · view only');
+      $('whoName').innerHTML = BH.esc(r.me.name) + (r.me.role === 'ADMIN' ? ' <span class="adminTag">ADMIN</span>' : '');
+      $('who').textContent = (r.me.id ? r.me.id + ' · ' : '') + r.me.role.replace('_', ' ').toLowerCase() + (can.length ? ' · can ' + can.join(', ') : ' · view only');
+      BH.show('rbCard', !!(pm.wallet || r.me.role === 'ADMIN'));
+      if (r.me.role === 'ADMIN') huntStats();
       buildButtons();
       nfc.autoStart();
       roundStartPolling(r.me);
       var t = (location.search.match(/[?&]t=([^&]+)/) || [])[1];
       if (t) { history.replaceState(null, '', location.pathname); onScan({ codes: [BH.normCode(decodeURIComponent(t))], via: 'link' }); }
+    });
+  }
+
+  /* ---------- ? hunt: Red Bull pickup + admin summary ---------- */
+  function rbShow(cls, html) { $('rbOut').className = 'msg ' + cls; $('rbOut').innerHTML = html; BH.show('rbOut', true); }
+  $('rbCheck').addEventListener('click', function () {
+    var code = $('rbCode').value; if (!code.trim()) return;
+    $('rbCheck').disabled = true;
+    BH.api('hunt.redbull', { session: S.session, pickup: code }).then(function (r) {
+      $('rbCheck').disabled = false;
+      if (!r.ok) return rbShow(r.code === 'ALREADY_GIVEN' ? 'warn' : 'err', BH.esc(r.message || BH.fmtErr(r)));
+      var w = r.redbull;
+      rbShow('ok', '<b>' + BH.esc(w.pickup) + '</b> · ' + BH.esc(w.name) + ' (' + BH.esc(w.id) + ')<br><span style="font-weight:500">' + BH.esc(w.team) + '</span>' +
+        '<button class="btn go" type="button" id="rbGive" style="margin-top:10px">🥤 Give the Red Bull</button>');
+      $('rbGive').addEventListener('click', function () {
+        this.disabled = true;
+        BH.api('hunt.redbull', { session: S.session, pickup: w.pickup, confirm: true, requestId: BH.rid() }).then(function (g) {
+          if (!g.ok) return rbShow('err', BH.esc(g.message || BH.fmtErr(g)));
+          rbShow('ok', '✓ Red Bull given to ' + BH.esc(w.name) + '. ' + BH.esc(w.pickup) + ' can\'t be used again.'); $('rbCode').value = '';
+          if (S.me && S.me.role === 'ADMIN') huntStats();
+        });
+      });
+    });
+  });
+  function huntStats() {
+    BH.api('hunt.stats', { session: S.session }).then(function (r) {
+      if (!r.ok) return;
+      var h = '<p class="sec">❓ ? Hunt</p>';
+      if (!r.codesLoaded) h += '<p class="msg warn">The QR codes are not loaded yet. Import PRIVATE_Hunt_Codes.csv into the hidden Hunt_Codes tab.</p>';
+      h += '<div class="grid2"><div class="stat"><span class="muted">Barhams prizes found</span><b>' + r.barhams.found + ' / ' + r.barhams.total + '</b></div>' +
+        '<div class="stat"><span class="muted">Barhams paid</span><b>' + r.barhams.paid + '</b></div>' +
+        '<div class="stat"><span class="muted">Red Bulls found</span><b>' + r.redbull.found + ' / ' + r.redbull.total + '</b></div>' +
+        '<div class="stat"><span class="muted">Red Bulls given</span><b>' + r.redbull.given + '</b></div></div>';
+      if (r.latest.length) h += '<ul class="hist" style="margin-top:10px">' + r.latest.map(function (x) {
+        return '<li><span>' + hhmm(String(x.at).replace(' ', 'T')) + ' · ' + BH.esc(x.name) + ' <span class="muted">' + BH.esc(x.team) + '</span></span><span class="plus">' + BH.esc(x.prize) + '</span></li>'; }).join('') + '</ul>';
+      h += '<button class="btn small" type="button" id="huntRef" style="margin-top:10px">↻ Refresh</button>';
+      $('huntCard').innerHTML = h; BH.show('huntCard', true);
+      $('huntRef').addEventListener('click', huntStats);
     });
   }
 
