@@ -167,6 +167,22 @@
   function arabicDigits(s) { return String(s || '').replace(/[\u0660-\u0669]/g, function (d) { return d.charCodeAt(0) - 0x0660; }).replace(/[\u06f0-\u06f9]/g, function (d) { return d.charCodeAt(0) - 0x06f0; }); }
   function cleanId(s) { s = arabicDigits(s).toUpperCase().replace(/\s+/g, ''); return s.charAt(0) + s.slice(1).replace(/O/g, '0'); }
   function cleanPin(s) { return arabicDigits(s).replace(/\D/g, ''); }
-  w.BH = { cleanId: cleanId, cleanPin: cleanPin, go: go, $: $, esc: esc, show: show, rid: rid, store: store, api: api, normCode: normCode, serialCode: serialCode,
+  /* iPhone: Safari can't read NFC, so the free NFC Helper app reads the chip and sends its ID straight back
+     to this page (?tagid=...). Works on every bracelet, even blank ones (we use the chip's serial number). */
+  function iosRead(extra) {
+    store('bh_iosread', { page: location.pathname, at: Date.now(), extra: extra || null });
+    var back = location.origin + location.pathname + '?nfc=1';
+    go('nfchelper://read?callback=' + back);
+  }
+  function iosReadResult() {
+    var href = location.href;
+    if (!/[?&#](nfc=1|tagid=)/.test(href)) return null;
+    var m = href.match(/(?:tagid|serialnumber|serial|uid|id)=([0-9A-Fa-f:\-]{6,})/);
+    var st = store('bh_iosread'); store('bh_iosread', null);
+    history.replaceState(null, '', location.pathname);
+    if (!m) return { error: true };
+    return { serial: m[1], code: serialCode(m[1]), extra: st && Date.now() - st.at < 300000 ? st.extra : null };
+  }
+  w.BH = { cleanId: cleanId, iosRead: iosRead, iosReadResult: iosReadResult, cleanPin: cleanPin, go: go, $: $, esc: esc, show: show, rid: rid, store: store, api: api, normCode: normCode, serialCode: serialCode,
            hasNFC: hasNFC, isIOS: isIOS, TAP_URL: TAP_URL, NFC: NFC, QR: QR, fmtErr: fmtErr, API_URL: API_URL };
 })(window);
