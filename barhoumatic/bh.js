@@ -28,6 +28,7 @@
   function normCode(v) {
     var s = String(v == null ? '' : v).trim();
     if (!s) return '';
+    if (/^([0-9a-f]{2}[:\-]){3,9}[0-9a-f]{2}$/i.test(s)) return serialCode(s);   // a chip serial like 04:bd:a5:21
     var m = s.match(/[?&]t=([A-Za-z0-9_-]{6,64})/);
     if (m) return m[1];
     if (/^https?:\/\//i.test(s) || /^www\./i.test(s)) {
@@ -39,7 +40,7 @@
     if (/^\d+$/.test(s)) s = 'N' + s;
     return s.slice(0, 300);
   }
-  function serialCode(sn) { var h = String(sn || '').replace(/[^0-9a-f]/gi, '').toUpperCase(); return h ? 'NFC-' + h : ''; }
+  function serialCode(sn) { sn = String(sn || '').replace(/^NFC-/i, ''); var h = sn.replace(/[^0-9a-f]/gi, '').toUpperCase(); return h ? 'NFC-' + h : ''; }
 
   var hasNFC = ('NDEFReader' in w) && w.isSecureContext;
   var TAP_URL = 'https://houmahype.com/barhoumatic/?t=';   // what Write puts on the chip: a tap opens the player
