@@ -125,6 +125,7 @@
       $('who').textContent = (r.me.id ? r.me.id + ' · ' : '') + r.me.role.replace('_', ' ').toLowerCase() + (can.length ? ' · can ' + can.join(', ') : ' · view only');
       BH.show('rbCard', !!(pm.wallet || r.me.role === 'ADMIN'));
       if (r.me.role === 'ADMIN') huntStats();
+      iosReadBack();
       buildButtons();
       nfc.autoStart();
       roundStartPolling(r.me);
@@ -322,9 +323,17 @@
     if (st === 'camera') $('nfcState').textContent = 'Camera not available: ' + (err && err.message || 'allow the camera for this site');
     $('qrBtn').textContent = qr.running() ? '⏹ Stop camera' : '📷 Scan QR';
   });
-  $('nfcBtn').addEventListener('click', function () { if (nfc.running()) nfc.stop(); else { qr.stop(); nfc.start(); } });
+  $('nfcBtn').addEventListener('click', function () { if (!BH.hasNFC && BH.isIOS) { BH.iosRead(); return; } if (nfc.running()) nfc.stop(); else { qr.stop(); nfc.start(); } });
   $('qrBtn').addEventListener('click', function () { if (qr.running()) qr.stop(); else qr.start(); });
-  if (!BH.hasNFC) { $('nfcBtn').disabled = true; $('nfcState').textContent = BH.isIOS ? 'iPhone: close this page and tap the bracelet at the top of the iPhone, then tap the notification — the player opens here. Or use 📷 Scan QR.' : 'NFC works on Android + Chrome. Here, use 📷 Scan QR.'; }
+  if (!BH.hasNFC) {
+    if (BH.isIOS) { $('nfcBtn').textContent = '📶 Tap NFC (iPhone)'; $('nfcState').textContent = 'iPhone: press 📶 Tap NFC, hold the bracelet at the top of the iPhone — NFC Helper reads it and brings you straight back here.'; }
+    else { $('nfcBtn').disabled = true; $('nfcState').textContent = 'No NFC in this browser. Use 📷 Scan QR (or Android + Chrome for NFC).'; }
+  }
+  function iosReadBack() {
+    var r = BH.iosReadResult(); if (!r) return;
+    if (r.error) { $('nfcState').textContent = '⚠️ NFC Helper did not send the bracelet ID. Try 📶 Tap NFC again.'; return; }
+    onScan({ codes: [r.code], via: 'NFC', serial: r.serial, raw: r.serial });
+  }
 
   function onScan(s) {
     if (busy || !S) return;
