@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0d12">
+<title>Prepare bracelets · Barhoumatic Event IV</title>
+<link rel="stylesheet" href="/barhoumatic/bh.css">
+</head>
+<body>
+<main>
+  <header class="top"><a href="/barhoumatic/write/">← Write</a></header>
+  <div>
+    <p class="sec" style="margin:0 0 2px">Before the event · once</p>
+    <h1>Prepare bracelets</h1>
+    <p class="sub">This saves our houmahype link on each bracelet chip. After that, any iPhone can read a bracelet just by tapping it: a banner appears and Safari opens. No app during the event.</p>
+  </div>
+
+  <div class="card">
+    <p class="sec">Prepared on this phone</p>
+    <div class="big" id="count">0</div>
+    <p class="muted" id="last" style="margin-top:4px"></p>
+  </div>
+
+  <!-- Android (Chrome): writes directly -->
+  <div class="card hidden" id="androidBox">
+    <p class="sec">Android</p>
+    <button class="btn primary" type="button" id="startBtn">📶 Start preparing</button>
+    <p class="muted" id="aState" style="margin-top:8px">Press start, then hold each bracelet to the back of the phone, one after another.</p>
+  </div>
+
+  <!-- iPhone: Safari cannot write chips, so NFC Helper writes the link (only for this preparation step) -->
+  <div class="card hidden" id="iosBox">
+    <p class="sec">iPhone</p>
+    <button class="btn primary" type="button" id="iosWrite">✍️ Write the next bracelet</button>
+    <p class="muted" style="margin-top:8px">Apple doesn't let Safari write NFC chips, so this one step uses NFC Helper: tap <b>Open</b>, hold the bracelet at the top of the iPhone, and you come back here for the next one. During the event no app is needed.</p>
+  </div>
+
+  <p id="msg" class="msg hidden"></p>
+  <footer>The bracelets are not linked to players here. Link them on the Write page by tapping.</footer>
+</main>
+
+<script src="/barhoumatic/bh.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = BH.$, KEY = 'bh_prepared';
+  function list() { return BH.store(KEY) || []; }
+  function add(code) { var l = list(); if (l.indexOf(code) < 0) l.push(code); BH.store(KEY, l); draw(code); }
+  function draw(code) { var l = list(); $('count').textContent = l.length; if (code) $('last').textContent = '✓ Last one: ' + code; }
+  function newCode() {
+    var b = new Uint8Array(6); (window.crypto || window.msCrypto).getRandomValues(b);
+    return 'HB' + Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  }
+  function say(cls, t) { $('msg').className = 'msg ' + cls; $('msg').textContent = t; BH.show('msg', true); }
+
+  // back from NFC Helper (iPhone)
+  var done = (location.search.match(/[?&]done=(HB[0-9a-f]{12})/) || [])[1];
+  if (done) { history.replaceState(null, '', location.pathname); add(done); say('ok', '✓ Bracelet ready. Write the next one.'); }
+  draw();
+
+  if (BH.hasNFC) {
+    BH.show('androidBox', true);
+    var next = newCode(), busy = false;
+    var nfc = new BH.NFC(function () {
+      if (busy) return; busy = true;
+      var code = next;
+      nfc.writeUrl(BH.TAP_URL + code).then(function () {
+        add(code); next = newCode(); say('ok', '✓ ' + code + ' saved. Hold the next bracelet.');
+      }).catch(function (e) { say('err', 'Could not write this bracelet (' + (e && e.message || 'error') + '). Hold it still and try again.'); })
+        .then(function () { setTimeout(function () { busy = false; }, 1500); });
+    }, function (st) { $('aState').textContent = st === 'listening' ? 'NFC on — hold each bracelet to the back of the phone.' : st; });
+    $('startBtn').addEventListener('click', function () { nfc.start(); });
+  } else if (BH.isIOS) {
+    BH.show('iosBox', true);
+    $('iosWrite').addEventListener('click', function () {
+      var code = newCode();
+      BH.go('nfchelper://write?url=' + BH.TAP_URL + code + '&callback=' + location.origin + '/barhoumatic/prepare/?done=' + code);
+    });
+  } else {
+    say('warn', 'Open this page on an Android phone (Chrome) or an iPhone.');
+  }
+})();
+</script>
+</body>
+</html>
