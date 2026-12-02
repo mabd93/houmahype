@@ -96,6 +96,7 @@
       if (cur) cur = players.filter(function (p) { return p.id === cur.id; })[0] || null;
       if (!cur) pick(nextOpen(-1)); else renderList();
       iosReturn();
+      iosReadBack();
     });
   }
   function linked(p) { return p.bracelet === 'VERIFIED'; }
@@ -155,12 +156,15 @@
     if (st === 'noqr') $('nfcState').textContent = 'QR reader could not load. Type the link instead.';
     $('qrBtn').textContent = qr.running() ? '⏹ Stop camera' : '📷 Scan QR';
   });
-  $('nfcBtn').addEventListener('click', function () { if (nfc.running()) nfc.stop(); else { qr.stop(); nfc.start(); } });
+  $('nfcBtn').addEventListener('click', function () {
+    if (!BH.hasNFC && BH.isIOS) { if (!cur) { alertMsg('warn', 'Choose a player first.'); return; } BH.iosRead({ pid: cur.id }); return; }
+    if (nfc.running()) nfc.stop(); else { qr.stop(); nfc.start(); }
+  });
   $('qrBtn').addEventListener('click', function () { if (qr.running()) qr.stop(); else qr.start(); });
   $('manualBtn').addEventListener('click', function () { var c = BH.normCode($('manual').value); if (c) { $('manual').value = ''; onScan({ codes: [c], via: 'typed', raw: c }); } });
   if (!BH.hasNFC) {
     BH.show('chipLbl', false);
-    if (BH.isIOS) { BH.show('nfcBtn', false); BH.show('iosBox', true); $('nfcState').textContent = ''; }
+    if (BH.isIOS) { $('nfcBtn').textContent = '📶 Tap NFC (iPhone)'; BH.show('iosBox', true); $('nfcState').textContent = 'iPhone: press 📶 Tap NFC — NFC Helper reads the bracelet and brings you straight back here, linked.'; }
     else { $('nfcBtn').disabled = true; $('nfcState').textContent = 'No Web NFC here. Use Android + Chrome for NFC, or 📷 Scan QR.'; }
   }
 
@@ -182,6 +186,16 @@
     if (!p || Date.now() - lm.at > LINK_MS) { alertMsg('warn', 'Bracelet read (' + BH.esc(code) + '), but no player was waiting. Choose the player, press 📲 Link with an iPhone tap, then tap again.'); return; }
     pick(p);
     pending = { codes: [code], via: 'iPhone tap', player: p };
+    doLink(false);
+  }
+
+  function iosReadBack() {
+    var r = BH.iosReadResult(); if (!r) return;
+    if (r.error) { alertMsg('warn', 'NFC Helper did not send the bracelet ID. Press 📶 Tap NFC again.'); return; }
+    var p = r.extra && players.filter(function (x) { return x.id === r.extra.pid; })[0];
+    if (!p) { alertMsg('warn', 'Bracelet read (' + BH.esc(r.code) + '), but no player was chosen. Choose the player and press 📶 Tap NFC again.'); return; }
+    pick(p);
+    pending = { codes: [r.code], via: 'iPhone NFC', player: p };
     doLink(false);
   }
 
