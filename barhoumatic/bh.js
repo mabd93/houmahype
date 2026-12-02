@@ -54,8 +54,9 @@
     this.writeUrl = function (url) {
       if (!reader) return Promise.reject(new Error('NFC is not on'));
       quietUntil = Date.now() + 4000;                                   // ignore the re-read right after writing
-      return reader.write({ records: [{ recordType: 'url', data: url }] }, { overwrite: true })
-        .then(function () { quietUntil = Date.now() + 2500; });
+      var wc = new AbortController(), t = setTimeout(function () { wc.abort(); }, 1500);   // never leave a write waiting for the NEXT bracelet
+      return reader.write({ records: [{ recordType: 'url', data: url }] }, { overwrite: true, signal: wc.signal })
+        .then(function () { clearTimeout(t); quietUntil = Date.now() + 2500; }, function (e) { clearTimeout(t); throw e; });
     };
     this.stop = function () { if (ctrl) { ctrl.abort(); ctrl = null; } reader = null; onState && onState('stopped'); };
     /** Start by itself (no button) when this site already has NFC permission. */
