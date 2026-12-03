@@ -190,8 +190,8 @@
     var code = 'HB' + Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
     $('nfcState').innerHTML = '<b>Opening NFC Helper for ' + BH.esc(cur.id + ' ' + cur.name) + '…</b> Tap Open, then hold the bracelet at the top of the iPhone.';
     // only ONE '&' in the whole link (between url and callback), so NFC Helper can't mix the two up;
-    // it fills {serialnumber} with the chip ID after writing
-    BH.go('nfchelper://write?url=' + BH.TAP_URL + code + '&callback=' + location.origin + '/barhoumatic/write/?L=' + cur.id + '.' + code + '.{serialnumber}');
+    // NFC Helper adds ?tagid=<chip serial> to the callback itself after writing (no placeholder: curly brackets make Safari say "address is invalid")
+    BH.go('nfchelper://write?url=' + BH.TAP_URL + code + '&callback=' + location.origin + '/barhoumatic/write/?L=' + cur.id + '.' + code);
   }
   function iosWriteBack() {
     var href = location.href, m = href.match(/[?&]L=([MWX]\d{3})\.(HB[0-9a-f]{12})/);
