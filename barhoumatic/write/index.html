@@ -63,6 +63,7 @@
 
     <div class="card">
       <div class="row" style="align-items:center">
+        <select id="kind" style="flex:0 0 130px"><option value="P">Players</option><option value="S">Organisers</option></select>
         <input id="search" placeholder="Search name, ID or team">
         <label style="flex:0 0 auto;display:flex;gap:6px;align-items:center;margin:0;color:var(--text)"><input type="checkbox" id="onlyOpen" checked style="width:auto"> Not linked</label>
       </div>
@@ -94,11 +95,12 @@
 
   /* ---------- players ---------- */
   function load() {
-    return BH.api('admin.participants', { session: S.session }).then(function (r) {
+    return BH.api('admin.participants', { session: S.session, includeStaff: true }).then(function (r) {
       if (!r.ok) { if (r.code === 'SESSION_EXPIRED' || r.code === 'NOT_AUTHORIZED') logout(); else alertMsg('err', BH.fmtErr(r)); return; }
       players = r.participants.filter(function (p) { return p.status === 'ACTIVE'; });
       if (cur) cur = players.filter(function (p) { return p.id === cur.id; })[0] || null;
       if (!cur) pick(nextOpen(-1)); else renderList();
+      $('kind').disabled = !players.some(isStaff);
       simplyBack();
       iosReturn();
       iosWriteBack();
@@ -106,16 +108,18 @@
     });
   }
   function linked(p) { return p.bracelet === 'VERIFIED'; }
+  function isStaff(p) { return p.kind === 'STAFF'; }
+  function inKind(p) { return ($('kind').value === 'S') === isStaff(p); }
   function nextOpen(fromIdx) {
-    for (var i = fromIdx + 1; i < players.length; i++) if (!linked(players[i])) return players[i];
-    for (var j = 0; j <= fromIdx && j < players.length; j++) if (!linked(players[j])) return players[j];
+    for (var i = fromIdx + 1; i < players.length; i++) if (!linked(players[i]) && inKind(players[i])) return players[i];
+    for (var j = 0; j <= fromIdx && j < players.length; j++) if (!linked(players[j]) && inKind(players[j])) return players[j];
     return null;
   }
   function renderList() {
     var q = $('search').value.trim().toLowerCase(), only = $('onlyOpen').checked;
-    var done = players.filter(linked).length;
-    $('count').textContent = done + ' / ' + players.length;
-    var rows = players.filter(function (p) {
+    var mine = players.filter(inKind), done = mine.filter(linked).length;
+    $('count').textContent = done + ' / ' + mine.length;
+    var rows = mine.filter(function (p) {
       if (only && linked(p) && !(cur && cur.id === p.id)) return false;
       return !q || (p.id + ' ' + p.name + ' ' + p.team).toLowerCase().indexOf(q) >= 0;
     }).slice(0, 250);
@@ -130,6 +134,7 @@
   });
   $('search').addEventListener('input', renderList);
   $('onlyOpen').addEventListener('change', renderList);
+  $('kind').addEventListener('change', function () { pick(nextOpen(-1)); });
 
   function pick(p) {
     cur = p || null; pending = null; BH.show('result', false);
