@@ -45,6 +45,10 @@
         <button class="btn blue" id="iosBtn" type="button">📲 Link with an iPhone tap</button>
         <p class="muted" id="iosHelp" style="margin-top:6px">iPhone, Safari only — no app. Press the button, then hold the bracelet at the top of the iPhone and tap the banner that appears. Safari opens again and links it. Or use 📷 Scan QR on the bracelet.</p>
       </div>
+      <div id="simplyBox" class="hidden" style="margin-top:10px">
+        <button class="btn" id="simplyBtn" type="button">📲 Scan with Simply NFC (test)</button>
+        <p class="muted" id="simplyHelp" style="margin-top:6px">Needs the free app <a href="https://apps.apple.com/app/id1262550712" target="_blank" rel="noopener">Simply NFC</a>. Choose a player, press the button, hold the bracelet at the top of the iPhone, and come back here. If it does not link, the page shows what the app sent back.</p>
+      </div>
       <div id="scanBox" class="scanbox hidden" style="margin-top:10px"></div>
       <p id="nfcState" class="muted" style="margin-top:8px"></p>
       <details style="margin-top:6px"><summary class="muted">Type or paste the bracelet link instead</summary>
@@ -95,6 +99,7 @@
       players = r.participants.filter(function (p) { return p.status === 'ACTIVE'; });
       if (cur) cur = players.filter(function (p) { return p.id === cur.id; })[0] || null;
       if (!cur) pick(nextOpen(-1)); else renderList();
+      simplyBack();
       iosReturn();
       iosWriteBack();
       iosReadBack();
@@ -219,6 +224,29 @@
     if (!p || Date.now() - lm.at > LINK_MS) { alertMsg('warn', 'Bracelet read (' + BH.esc(code) + '), but no player was waiting. Choose the player, press 📶 Tap NFC (iPhone), then tap the bracelet again.'); return; }
     pick(p);
     pending = { codes: [code], via: 'iPhone tap', player: p };
+    doLink(false);
+  }
+
+
+  /* ---------- iPhone test: Simply NFC reads the chip and calls this page back (format not documented, so we parse anything that looks like a chip ID) ---------- */
+  if (BH.isIOS) BH.show('simplyBox', true);
+  $('simplyBtn').addEventListener('click', function () {
+    if (!cur) { alertMsg('warn', 'Choose a player first.'); return; }
+    BH.store('bh_simply', { pid: cur.id, at: Date.now() });
+    BH.go('simplynfc://scan?callback=' + location.origin + '/barhoumatic/write/?sn=1');
+  });
+  function simplyBack() {
+    var href = location.href, st = BH.store('bh_simply');
+    if (!st || !/[?&]sn=1/.test(href)) return;
+    BH.store('bh_simply', null); history.replaceState(null, '', location.pathname);
+    var raw = href.slice(href.indexOf('?') + 1), txt = raw; try { txt = decodeURIComponent(raw.replace(/\+/g, ' ')); } catch (e) {}
+    var p = players.filter(function (x) { return x.id === st.pid; })[0];
+    if (!p) { alertMsg('warn', 'Player ' + BH.esc(st.pid) + ' was not found. Try again.'); return; }
+    pick(p);
+    var m = txt.match(/(?:[0-9a-f]{2}[:\-]){3,9}[0-9a-f]{2}/i) || txt.match(/(?:uid|serial(?:number)?|tagid|identifier|id)=([0-9a-f]{8,20})(?![0-9a-z])/i);
+    if (!m) { alertMsg('err', 'Simply NFC came back but sent no chip ID I recognise.<br><small>' + BH.esc(raw.slice(0, 300)) + '</small><br>Send this text to the developer.'); return; }
+    var code = BH.serialCode(m[1] || m[0]);
+    pending = { codes: [code], via: 'iPhone Simply NFC', player: p };
     doLink(false);
   }
 
