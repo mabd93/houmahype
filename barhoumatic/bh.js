@@ -174,11 +174,11 @@
   function iosRead(extra) {
     store('bh_iosread', { page: location.pathname, at: Date.now(), extra: extra || null });
     var back = location.origin + location.pathname + '?tagid={serialnumber}';   // NFC Helper fills {serialnumber}
-    go('nfchelper://read?callback=' + back);
+    go('nfchelper://read?callback=' + back + '&params=true');   // params=true: NFC Helper also adds the tag data to the link back
   }
   function iosReadResult() {
     var href = location.href;
-    if (!/[?&#](nfc=1|tagid=)/.test(href)) return null;
+    if (!/[?&#](nfc=1|tagid=|serialnumber=|serial=|uid=)/.test(href)) return null;
     var m = href.match(/(?:tagid|serialnumber|serial|uid|id)=([0-9A-Fa-f:\-]{6,})/);
     var st = store('bh_iosread'); store('bh_iosread', null);
     history.replaceState(null, '', location.pathname);
