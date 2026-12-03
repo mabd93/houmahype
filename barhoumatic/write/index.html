@@ -46,13 +46,15 @@
         <p class="muted" id="tapHelp" style="margin-top:6px">For bracelets that already carry a houmahype.com link. Turn it ON, then hold each bracelet to the top of the iPhone and tap the notification. Safari opens this page and links that bracelet to the player above, then moves on to the next player. Close the tab and tap the next bracelet. It switches itself off after 3 hours.</p>
       </div>
       <div id="iosBox" class="hidden" style="margin-top:10px">
-        <button class="btn blue" id="iosBtn" type="button">📲 Write with iPhone (NFC Helper)</button>
+        <button class="btn go" id="iosReadBtn" type="button">📲 Scan bracelet with iPhone (no writing)</button>
+        <p class="muted" id="iosReadMsg" style="margin:6px 0 10px"></p>
+        <button class="btn blue" id="iosBtn" type="button">✍️ Write with iPhone (NFC Helper)</button>
         <p class="muted" style="margin-top:6px">Needs the free app <a href="https://apps.apple.com/app/nfc-helper/id6472720100" target="_blank" rel="noopener">NFC Helper</a> (install once). Tap the button, hold the bracelet at the top of the iPhone, and you come back here linked.<br><b>If the app says it failed to write:</b> that bracelet cannot be written. Read its chip ID with any NFC reader app (for example the free NFC Tools: Read, then copy the Serial number), paste it in the box below and press Use.</p>
       </div>
       <div id="scanBox" class="scanbox hidden" style="margin-top:10px"></div>
       <p id="nfcState" class="muted" style="margin-top:8px"></p>
-      <details style="margin-top:6px"><summary class="muted">Type or paste the bracelet link or chip ID instead</summary>
-        <div class="row" style="margin-top:8px"><input id="manual" placeholder="https://… or chip ID 04:A1:B2:C3:D4:E5:F6"><button class="btn small" id="manualBtn" type="button" style="flex:0 0 90px">Use</button></div>
+      <details style="margin-top:6px"><summary class="muted">Type or paste the bracelet link instead</summary>
+        <div class="row" style="margin-top:8px"><input id="manual" placeholder="https://…"><button class="btn small" id="manualBtn" type="button" style="flex:0 0 90px">Use</button></div>
       </details>
 
       <div id="result" class="hidden" style="margin-top:12px"></div>
@@ -99,7 +101,7 @@
       players = r.participants.filter(function (p) { return p.status === 'ACTIVE'; });
       if (cur) cur = players.filter(function (p) { return p.id === cur.id; })[0] || null;
       if (!cur) { var tg = BH.store(TARGETKEY), tp = tg && players.filter(function (p) { return p.id === tg && !linked(p); })[0]; pick(tp || nextOpen(-1)); } else renderList();
-      iosReturn(); tapLink();
+      iosReturn(); tapLink(); iosReadReturn();
     });
   }
   function linked(p) { return p.bracelet === 'VERIFIED'; }
@@ -161,7 +163,7 @@
   });
   $('nfcBtn').addEventListener('click', function () { if (nfc.running()) nfc.stop(); else { qr.stop(); nfc.start(); } });
   $('qrBtn').addEventListener('click', function () { if (qr.running()) qr.stop(); else qr.start(); });
-  $('manualBtn').addEventListener('click', function () { var v = $('manual').value.trim(), c = /^([0-9a-f]{2}[:\- ]){3,9}[0-9a-f]{2}$/i.test(v) ? BH.serialCode(v) : BH.normCode(v); if (c) { $('manual').value = ''; onScan({ codes: [c], via: 'typed', raw: c }); } });
+  $('manualBtn').addEventListener('click', function () { var v = $('manual').value.trim(), c = (BH.isIOS && /^([0-9a-f]{2}[:\- ]){3,9}[0-9a-f]{2}$/i.test(v)) ? BH.serialCode(v) : BH.normCode(v); if (c) { $('manual').value = ''; onScan({ codes: [c], via: 'typed', raw: c }); } });
   if (!BH.hasNFC) {
     BH.show('chipLbl', false);
     if (BH.isIOS) { BH.show('nfcBtn', false); BH.show('iosBox', true); $('nfcState').textContent = ''; }
@@ -206,6 +208,31 @@
     pick(p);
     pending = { codes: codes, via: 'iPhone', player: p };
     doLink(false);
+  }
+
+
+  /* ---------- iPhone: read-only link. NFC Helper reads the chip ID and opens this page again; nothing is written ---------- */
+  if (BH.isIOS) { $('manual').placeholder = 'https://… or chip ID 04:A1:B2:C3:D4:E5:F6'; }
+  $('iosReadBtn').addEventListener('click', function () {
+    if (!cur) { alertMsg('warn', 'Choose a player first.'); return; }
+    BH.store('bh_ios_read', { pid: cur.id, at: Date.now() });
+    BH.go('nfchelper://read?callback=' + location.origin + '/barhoumatic/write/&params=true');
+  });
+  function iosReadReturn() {
+    var pr = BH.store('bh_ios_read'); if (!pr) return;
+    var q = location.search; if (!q || /[?&](L|t)=/.test(q)) return;
+    BH.store('bh_ios_read', null); history.replaceState(null, '', location.pathname);
+    if (Date.now() - pr.at > 10 * 60 * 1000) return;
+    var p = players.filter(function (x) { return x.id === pr.pid; })[0];
+    if (!p) { alertMsg('err', 'Player ' + BH.esc(pr.pid) + ' not found.'); return; }
+    var kv = {}; q.replace(/^\?/, '').split('&').forEach(function (a) { var i = a.indexOf('='); if (i > 0) { try { kv[a.slice(0, i).toLowerCase()] = decodeURIComponent(a.slice(i + 1).replace(/\+/g, ' ')); } catch (e) {} } });
+    var code = '', k, v, ids = ['tagid', 'serialnumber', 'serial', 'uid', 'id', 'tag'];
+    for (var n = 0; n < ids.length && !code; n++) { v = kv[ids[n]]; if (v && /^([0-9a-f]{2}[:\- ]?){3,10}$/i.test(v.trim())) code = BH.serialCode(v); }
+    for (k in kv) { if (code) break; v = kv[k]; if (/[?&]t=/.test(v) || /houmahype\.com/i.test(v)) code = BH.normCode(v); }
+    pick(p);
+    if (!code) { alertMsg('err', 'The reader app opened this page but sent no chip ID.<br><small>' + BH.esc(q.slice(0, 200)) + '</small><br>Send this text to the developer.'); return; }
+    pending = { codes: [code], via: 'iPhone', player: p };
+    onScan({ codes: [code], via: 'iPhone', raw: code });
   }
 
   function writeChip(s) {
