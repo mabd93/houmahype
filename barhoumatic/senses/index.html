@@ -34,7 +34,7 @@
     <h1>Senses <span>menu</span></h1>
     <p class="sub">All prices are in Barhams. Pay at the Senses counter by tapping your bracelet.</p>
     <details class="card" id="staffBox">
-      <summary><b>🔐 Staff login</b> <span class="muted">· Senses team, Loqa, admins</span></summary>
+      <summary><b>🔐 Staff login</b></summary>
       <form id="loginForm" autocomplete="on" style="margin-top:10px">
         <label for="aid">Account ID</label>
         <input id="aid" name="username" autocomplete="username" placeholder="S01" autocapitalize="characters" required>
@@ -107,7 +107,7 @@
     BH.api('login', { assistantId: BH.cleanId($('aid').value.trim()), pin: BH.cleanPin($('pin').value) }).then(function (r) {
       $('loginBtn').disabled = false;
       if (!r.ok) { $('loginMsg').textContent = BH.fmtErr(r); BH.show('loginMsg', true); return; }
-      if (!r.me || !(r.me.role === 'SENSES' || r.me.role === 'SALES' || (r.me.perms && r.me.perms.admin))) { $('loginMsg').textContent = 'This login is for the Senses team, Loqa and admins. Organisers use the Organisers page.'; BH.show('loginMsg', true); return; }
+      if (!r.me || !(r.me.role === 'SENSES' || r.me.role === 'SALES' || (r.me.perms && r.me.perms.admin))) { $('loginMsg').textContent = 'This login is for the Senses team. Organisers use the Organisers page.'; BH.show('loginMsg', true); return; }
       $('pin').value = ''; S = { session: r.session, me: r.me }; BH.store(KEY, S); start();
     });
   });
