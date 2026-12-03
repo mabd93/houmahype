@@ -47,12 +47,12 @@
       </div>
       <div id="iosBox" class="hidden" style="margin-top:10px">
         <button class="btn blue" id="iosBtn" type="button">📲 Write with iPhone (NFC Helper)</button>
-        <p class="muted" style="margin-top:6px">Needs the free app <a href="https://apps.apple.com/app/nfc-helper/id6472720100" target="_blank" rel="noopener">NFC Helper</a> (install once). Tap the button, hold the bracelet at the top of the iPhone, and you come back here linked.</p>
+        <p class="muted" style="margin-top:6px">Needs the free app <a href="https://apps.apple.com/app/nfc-helper/id6472720100" target="_blank" rel="noopener">NFC Helper</a> (install once). Tap the button, hold the bracelet at the top of the iPhone, and you come back here linked.<br><b>If the app says it failed to write:</b> that bracelet cannot be written. Read its chip ID with any NFC reader app (for example the free NFC Tools: Read, then copy the Serial number), paste it in the box below and press Use.</p>
       </div>
       <div id="scanBox" class="scanbox hidden" style="margin-top:10px"></div>
       <p id="nfcState" class="muted" style="margin-top:8px"></p>
-      <details style="margin-top:6px"><summary class="muted">Type or paste the bracelet link instead</summary>
-        <div class="row" style="margin-top:8px"><input id="manual" placeholder="https://…"><button class="btn small" id="manualBtn" type="button" style="flex:0 0 90px">Use</button></div>
+      <details style="margin-top:6px"><summary class="muted">Type or paste the bracelet link or chip ID instead</summary>
+        <div class="row" style="margin-top:8px"><input id="manual" placeholder="https://… or chip ID 04:A1:B2:C3:D4:E5:F6"><button class="btn small" id="manualBtn" type="button" style="flex:0 0 90px">Use</button></div>
       </details>
 
       <div id="result" class="hidden" style="margin-top:12px"></div>
@@ -161,7 +161,7 @@
   });
   $('nfcBtn').addEventListener('click', function () { if (nfc.running()) nfc.stop(); else { qr.stop(); nfc.start(); } });
   $('qrBtn').addEventListener('click', function () { if (qr.running()) qr.stop(); else qr.start(); });
-  $('manualBtn').addEventListener('click', function () { var c = BH.normCode($('manual').value); if (c) { $('manual').value = ''; onScan({ codes: [c], via: 'typed', raw: c }); } });
+  $('manualBtn').addEventListener('click', function () { var v = $('manual').value.trim(), c = /^([0-9a-f]{2}[:\- ]){3,9}[0-9a-f]{2}$/i.test(v) ? BH.serialCode(v) : BH.normCode(v); if (c) { $('manual').value = ''; onScan({ codes: [c], via: 'typed', raw: c }); } });
   if (!BH.hasNFC) {
     BH.show('chipLbl', false);
     if (BH.isIOS) { BH.show('nfcBtn', false); BH.show('iosBox', true); $('nfcState').textContent = ''; }
