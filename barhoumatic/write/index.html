@@ -41,6 +41,10 @@
         <button class="btn blue" id="nfcBtn" type="button">📶 Tap NFC</button>
         <button class="btn" id="qrBtn" type="button">📷 Scan QR</button>
       </div>
+      <div id="tapBox" class="hidden" style="margin-top:10px">
+        <button class="btn blue" id="tapBtn" type="button">📲 iPhone tap mode: OFF</button>
+        <p class="muted" id="tapHelp" style="margin-top:6px">For bracelets that already carry a houmahype.com link. Turn it ON, then hold each bracelet to the top of the iPhone and tap the notification. Safari opens this page and links that bracelet to the player above, then moves on to the next player. Close the tab and tap the next bracelet. It switches itself off after 3 hours.</p>
+      </div>
       <div id="iosBox" class="hidden" style="margin-top:10px">
         <button class="btn blue" id="iosBtn" type="button">📲 Write with iPhone (NFC Helper)</button>
         <p class="muted" style="margin-top:6px">Needs the free app <a href="https://apps.apple.com/app/nfc-helper/id6472720100" target="_blank" rel="noopener">NFC Helper</a> (install once). Tap the button, hold the bracelet at the top of the iPhone, and you come back here linked.</p>
@@ -94,8 +98,8 @@
       if (!r.ok) { if (r.code === 'SESSION_EXPIRED' || r.code === 'NOT_AUTHORIZED') logout(); else alertMsg('err', BH.fmtErr(r)); return; }
       players = r.participants.filter(function (p) { return p.status === 'ACTIVE'; });
       if (cur) cur = players.filter(function (p) { return p.id === cur.id; })[0] || null;
-      if (!cur) pick(nextOpen(-1)); else renderList();
-      iosReturn();
+      if (!cur) { var tg = BH.store(TARGETKEY), tp = tg && players.filter(function (p) { return p.id === tg && !linked(p); })[0]; pick(tp || nextOpen(-1)); } else renderList();
+      iosReturn(); tapLink();
     });
   }
   function linked(p) { return p.bracelet === 'VERIFIED'; }
@@ -125,7 +129,7 @@
   $('onlyOpen').addEventListener('change', renderList);
 
   function pick(p) {
-    cur = p || null; pending = null; BH.show('result', false);
+    cur = p || null; pending = null; BH.show('result', false); BH.store(TARGETKEY, cur ? cur.id : null);
     if (!cur) { $('curName').textContent = players.length ? 'All bracelets are linked 🎉' : 'Choose a player below'; $('curTeam').textContent = ''; $('curState').textContent = ''; $('curCamp').className = 'pill none'; $('curCamp').textContent = ''; renderList(); return; }
     $('curName').textContent = cur.id + ' · ' + cur.name;
     $('curCamp').textContent = cur.camp || 'No camp'; $('curCamp').className = 'pill ' + (cur.camp || 'none');
@@ -162,6 +166,25 @@
     BH.show('chipLbl', false);
     if (BH.isIOS) { BH.show('nfcBtn', false); BH.show('iosBox', true); $('nfcState').textContent = ''; }
     else { $('nfcBtn').disabled = true; $('nfcState').textContent = 'No Web NFC here. Use Android + Chrome for NFC, or 📷 Scan QR.'; }
+  }
+
+    /* ---------- iPhone tap mode: Safari cannot read NFC itself, but a bracelet carrying our link opens this page ---------- */
+  var TAPKEY = 'bh_link_mode', TARGETKEY = 'bh_link_target';
+  function tapOn() { var m = BH.store(TAPKEY); return !!(m && m.until > Date.now()); }
+  function tapRender() {
+    var on = tapOn(); $('tapBtn').textContent = '📲 iPhone tap mode: ' + (on ? 'ON' : 'OFF'); $('tapBtn').classList.toggle('listening', on);
+  }
+  $('tapBtn').addEventListener('click', function () {
+    if (tapOn()) BH.store(TAPKEY, null); else BH.store(TAPKEY, { until: Date.now() + 3 * 3600 * 1000 });
+    tapRender();
+  });
+  if (BH.isIOS) BH.show('tapBox', true);
+  tapRender();
+  function tapLink() {                      // opened from a bracelet tap: /barhoumatic/write/?t=CODE
+    var m = location.search.match(/[?&]t=([^&]+)/); if (!m) return false;
+    history.replaceState(null, '', location.pathname);
+    var c = BH.normCode(decodeURIComponent(m[1])); if (!c) return false;
+    onScan({ codes: [c], via: 'tap', raw: c }); return true;
   }
 
   /* ---------- iPhone: NFC Helper app writes our link on the chip, then calls this page back with the chip ID ---------- */

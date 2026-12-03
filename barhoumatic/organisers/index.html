@@ -273,7 +273,7 @@
   });
   $('nfcBtn').addEventListener('click', function () { if (nfc.running()) nfc.stop(); else { qr.stop(); nfc.start(); } });
   $('qrBtn').addEventListener('click', function () { if (qr.running()) qr.stop(); else qr.start(); });
-  if (!BH.hasNFC) { $('nfcBtn').disabled = true; $('nfcState').textContent = BH.isIOS ? 'iPhone: close this page and tap the bracelet at the top of the iPhone, then tap the notification — the player opens here. Or use 📷 Scan QR.' : 'NFC works on Android + Chrome. Here, use 📷 Scan QR.'; }
+  if (!BH.hasNFC) { $('nfcBtn').disabled = true; $('nfcState').textContent = BH.isIOS ? 'iPhone (Safari cannot read NFC inside a page): hold the bracelet to the top of the iPhone and tap the notification. This page opens with that player. Or use 📷 Scan QR.' : 'NFC works on Android + Chrome. Here, use 📷 Scan QR.'; }
 
   function onScan(s) {
     if (busy || !S) return;
