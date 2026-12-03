@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0d12">
+<title>Senses · Barhoumatic Event IV</title>
+<link rel="stylesheet" href="/barhoumatic/bh.css">
+<style>
+  .cat{margin:14px 0 6px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:13px;color:var(--muted)}
+  .item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,#24242e)}
+  .item .nm{flex:1;min-width:0}
+  .item .pr{color:var(--muted);font-size:14px}
+  .qty{display:flex;align-items:center;gap:6px}
+  .qty button{width:38px;height:38px;border-radius:10px;border:0;background:var(--card2,#1d1d26);color:var(--text,#fff);font-size:20px;font-weight:800}
+  .qty b{min-width:22px;text-align:center;font-size:17px}
+  .item.on .nm b{color:var(--ok,#3ddc84)}
+  .cartBar{position:sticky;bottom:0;z-index:5;padding:12px;margin:0 -4px;background:var(--bg,#0d0d12);border-top:1px solid var(--line,#24242e)}
+  .cartBar .tot{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+  .cartBar .tot b{font-size:24px}
+  #search{margin-top:4px}
+</style>
+</head>
+<body>
+<main>
+  <header class="top"><a href="/barhoumatic/">← Barhoumatic</a><button id="logout" class="hidden" type="button">Log out</button></header>
+
+  <section id="loginBox">
+    <h1>Senses <span>login</span></h1>
+    <p class="sub">For the Senses team only. Use the Account ID and PIN your admin gave you.</p>
+    <form id="loginForm" class="card" autocomplete="on">
+      <label for="aid">Account ID</label>
+      <input id="aid" name="username" autocomplete="username" placeholder="S01" autocapitalize="characters" required>
+      <label for="pin">PIN</label>
+      <input id="pin" name="password" type="password" autocomplete="current-password" inputmode="numeric" required>
+      <p id="loginMsg" class="msg err hidden" style="margin-top:12px"></p>
+      <button class="btn primary" style="margin-top:14px" id="loginBtn">Log in</button>
+    </form>
+  </section>
+
+  <section id="appBox" class="hidden">
+    <div class="whoBox"><p class="sec" style="margin:0 0 2px">Senses ☕</p><h1 class="whoName" id="whoName">…</h1><p class="sub" id="who"></p></div>
+
+    <!-- step 2: bracelet -->
+    <div class="card hidden" id="payCard">
+      <h2 id="payTitle">Tap the bracelet</h2>
+      <p class="muted" id="paySum"></p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn blue" id="nfcBtn" type="button">📶 Tap bracelet</button>
+        <button class="btn" id="backBtn" type="button">← Change order</button>
+      </div>
+      <p id="nfcState" class="muted" style="margin-top:8px"></p>
+      <div id="out" class="hidden" style="margin-top:12px"></div>
+    </div>
+
+    <!-- step 1: menu -->
+    <div class="card" id="menuCard">
+      <h2>New order</h2>
+      <input id="search" placeholder="Search the menu">
+      <div id="menu"><p class="muted">Loading the menu…</p></div>
+      <div class="cartBar">
+        <div class="tot"><span class="muted" id="cartCount">No items yet</span><b id="cartTotal">0</b></div>
+        <div class="row"><button class="btn go" id="payBtn" type="button" disabled>Charge the bracelet →</button><button class="btn small" id="clearBtn" type="button" style="flex:0 0 90px">Clear</button></div>
+      </div>
+    </div>
+
+    <!-- recent -->
+    <div class="card hidden" id="lastCard"><h2>Last orders</h2><ul class="hist" id="lastList"></ul></div>
+  </section>
+
+  <footer>Prices are in Barhams. A bracelet pays from the player's (or organiser's) Barhams.</footer>
+</main>
+<script src="/barhoumatic/bh.js"></script>
+<script>
+(function () {
+  var $ = BH.$, KEY = 'bh_senses', CART = 'bh_senses_cart', S = null, items = [], byId = {}, cart = {}, busy = false, pending = null, lastOrders = [];
+
+  /* ---------- login ---------- */
+  function logout() { BH.store(KEY, null); S = null; nfc.stop(); BH.show('appBox', false); BH.show('logout', false); BH.show('loginBox', true); }
+  $('aid').addEventListener('input', function () { this.value = this.value.toUpperCase(); });
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault(); BH.show('loginMsg', false); $('loginBtn').disabled = true;
+    BH.api('login', { assistantId: BH.cleanId($('aid').value.trim()), pin: BH.cleanPin($('pin').value) }).then(function (r) {
+      $('loginBtn').disabled = false;
+      if (!r.ok) { $('loginMsg').textContent = BH.fmtErr(r); BH.show('loginMsg', true); return; }
+      if (!r.me || !(r.me.role === 'SENSES' || (r.me.perms && r.me.perms.admin))) { $('loginMsg').textContent = 'This page is for the Senses team. Organisers use the Organisers page.'; BH.show('loginMsg', true); return; }
+      $('pin').value = ''; S = { session: r.session, me: r.me }; BH.store(KEY, S); start();
+    });
+  });
+  $('logout').addEventListener('click', logout);
+
+  function start() {
+    BH.show('loginBox', false); BH.show('appBox', true); BH.show('logout', true);
+    $('whoName').textContent = S.me.name; $('who').textContent = (S.me.id || '') + ' · Senses seller';
+    BH.api('shop.menu', { session: S.session, shop: 'SENSES' }).then(function (r) {
+      if (!r.ok) { if (r.code === 'SESSION_EXPIRED' || r.code === 'NOT_AUTHORIZED') return logout(); $('menu').innerHTML = '<p class="msg err">' + BH.esc(BH.fmtErr(r)) + '</p>'; return; }
+      items = r.items || []; byId = {}; items.forEach(function (it) { byId[it.id] = it; });
+      cart = BH.store(CART) || {}; Object.keys(cart).forEach(function (k) { if (!byId[k]) delete cart[k]; });
+      renderMenu(); renderCart();
+      iosReadBack();
+    });
+  }
+
+  /* ---------- menu + cart ---------- */
+  function renderMenu() {
+    var q = $('search').value.trim().toLowerCase(), h = '', lastCat = '';
+    items.forEach(function (it) {
+      if (q && (it.name + ' ' + it.cat).toLowerCase().indexOf(q) < 0) return;
+      if (it.cat !== lastCat) { h += '<p class="cat">' + BH.esc(it.cat) + '</p>'; lastCat = it.cat; }
+      var n = cart[it.id] || 0;
+      h += '<div class="item' + (n ? ' on' : '') + '"><div class="nm"><b>' + BH.esc(it.name) + '</b><br><span class="pr">' + it.price + ' Barhams</span></div>' +
+        '<div class="qty"><button type="button" data-m="' + BH.esc(it.id) + '" aria-label="less">−</button><b>' + n + '</b><button type="button" data-p="' + BH.esc(it.id) + '" aria-label="more">+</button></div></div>';
+    });
+    $('menu').innerHTML = h || '<p class="muted">Nothing matches.</p>';
+  }
+  function total() { var t = 0, c = 0; Object.keys(cart).forEach(function (k) { if (byId[k]) { t += byId[k].price * cart[k]; c += cart[k]; } }); return { t: t, c: c }; }
+  function lines() { return Object.keys(cart).filter(function (k) { return byId[k] && cart[k] > 0; }).map(function (k) { return cart[k] + ' × ' + byId[k].name; }); }
+  function renderCart() {
+    BH.store(CART, cart);
+    var x = total();
+    $('cartTotal').textContent = x.t + ' Barhams';
+    $('cartCount').textContent = x.c ? x.c + ' item' + (x.c > 1 ? 's' : '') : 'No items yet';
+    $('payBtn').disabled = !x.c;
+  }
+  $('menu').addEventListener('click', function (e) {
+    var p = e.target.closest('[data-p]'), m = e.target.closest('[data-m]');
+    if (p) { var id = p.getAttribute('data-p'); cart[id] = Math.min(20, (cart[id] || 0) + 1); }
+    else if (m) { var id2 = m.getAttribute('data-m'); cart[id2] = Math.max(0, (cart[id2] || 0) - 1); if (!cart[id2]) delete cart[id2]; }
+    else return;
+    renderMenu(); renderCart();
+  });
+  $('search').addEventListener('input', renderMenu);
+  $('clearBtn').addEventListener('click', function () { cart = {}; renderMenu(); renderCart(); });
+
+  /* ---------- step 2: bracelet ---------- */
+  function openPay() {
+    var x = total(); if (!x.c) return;
+    $('payTitle').textContent = 'Charge ' + x.t + ' Barhams';
+    $('paySum').innerHTML = lines().map(BH.esc).join('<br>');
+    BH.show('out', false); BH.show('payCard', true); BH.show('menuCard', false);
+    $('payCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (BH.hasNFC && !nfc.running()) nfc.start();
+  }
+  function closePay() { pending = null; BH.show('payCard', false); BH.show('menuCard', true); }
+  $('payBtn').addEventListener('click', openPay);
+  $('backBtn').addEventListener('click', closePay);
+  function show(kind, html, extra) { var b = $('out'); BH.show(b, true); b.innerHTML = '<div class="msg ' + kind + '">' + html + '</div>' + (extra || ''); }
+
+  var nfc = new BH.NFC(onScan, function (st, err) {
+    var t = { listening: '📶 NFC on — hold the bracelet to the back of the phone.', stopped: '', unsupported: 'No Web NFC here.',
+      denied: 'NFC is blocked for this site. In Chrome tap the icon left of houmahype.com in the address bar → Permissions → NFC → Allow. Then reload this page.', error: 'NFC error: ' + (err && err.message || 'is NFC on?'),
+      readerror: 'Could not read that bracelet — hold it still.', empty: 'This bracelet is empty.' }[st];
+    $('nfcState').textContent = t || '';
+    $('nfcBtn').textContent = nfc.running() ? '⏹ Stop NFC' : '📶 Tap bracelet';
+    $('nfcBtn').classList.toggle('listening', nfc.running());
+  });
+  $('nfcBtn').addEventListener('click', function () { if (!BH.hasNFC && BH.isIOS) { BH.iosRead(); return; } if (nfc.running()) nfc.stop(); else nfc.start(); });
+  if (!BH.hasNFC) {
+    if (BH.isIOS) { $('nfcBtn').textContent = '📶 Tap bracelet (iPhone)'; $('nfcState').textContent = 'iPhone: press the button, tap Open, hold the bracelet at the top of the iPhone. NFC Helper reads it and you come back here.'; }
+    else { $('nfcBtn').disabled = true; $('nfcState').textContent = 'No NFC in this browser. Use an Android phone (Chrome) or an iPhone with NFC Helper.'; }
+  }
+  function iosReadBack() {
+    var r = BH.iosReadResult(); if (!r) return;
+    openPay();
+    if (r.error) { $('nfcState').textContent = '⚠️ NFC Helper did not send the bracelet ID. Try again.'; return; }
+    onScan({ codes: [r.code], via: 'NFC' });
+  }
+
+  /* who is paying? -> confirm -> buy */
+  function onScan(s) {
+    if (busy || !S || $('payCard').classList.contains('hidden')) return;
+    busy = true; show('warn', 'Reading the bracelet…');
+    var codes = s.codes.slice(), tryNext = function () {
+      var c = codes.shift();
+      BH.api('lookup', { session: S.session, token: c }).then(function (r) {
+        if (r.ok) { busy = false; return confirmPay(r.participant, c); }
+        if (r.code === 'NOT_FOUND' && codes.length) return tryNext();
+        busy = false;
+        if (r.code === 'SESSION_EXPIRED') return logout();
+        show('err', r.code === 'NOT_FOUND' ? '❌ This bracelet is not linked to anyone. Ask an admin.' : '❌ ' + BH.esc(BH.fmtErr(r)));
+      });
+    };
+    tryNext();
+  }
+  function confirmPay(p, token) {
+    var x = total(); pending = { token: token, rid: BH.rid(), who: p };
+    var enough = p.balance >= x.t;
+    show(enough ? 'ok' : 'err', '<b>' + BH.esc(p.name) + '</b> <span class="muted">' + BH.esc(p.id) + (p.team ? ' · ' + BH.esc(p.team) : '') + '</span><br>Has <b>' + p.balance + '</b> Barhams · order <b>' + x.t + '</b>' +
+      (enough ? '' : '<br>Not enough Barhams.'),
+      enough ? '<button class="btn go" id="okBtn" type="button" style="margin-top:10px;font-size:18px">✓ Charge ' + x.t + ' Barhams</button>' : '');
+    if (enough) $('okBtn').onclick = sendPay;
+  }
+  function sendPay() {
+    if (!pending || busy) return; busy = true; $('okBtn').disabled = true;
+    var list = Object.keys(cart).filter(function (k) { return cart[k] > 0; }).map(function (k) { return { id: k, qty: cart[k] }; });
+    BH.api('shop.buy', { session: S.session, shop: 'SENSES', token: pending.token, items: list, requestId: pending.rid }).then(function (r) {
+      busy = false;
+      if (!r.ok) {
+        if (r.code === 'SESSION_EXPIRED') return logout();
+        if (r.code === 'NETWORK') { $('okBtn').disabled = false; return show('warn', 'No connection — press again. It will never charge twice.', '<button class="btn go" id="okBtn" type="button" style="margin-top:10px">Try again</button>'), ($('okBtn').onclick = sendPay); }
+        return show('err', '❌ ' + BH.esc(BH.fmtErr(r)));
+      }
+      if (navigator.vibrate) navigator.vibrate([60, 60, 60]);
+      lastOrders.unshift({ name: pending.who.name, total: r.total, at: new Date().toTimeString().slice(0, 5), lines: lines() });
+      lastOrders = lastOrders.slice(0, 8);
+      $('lastList').innerHTML = lastOrders.map(function (o) { return '<li><span>' + o.at + ' · ' + BH.esc(o.name) + '<br><small class="muted">' + BH.esc(o.lines.join(', ')) + '</small></span><span class="minus">−' + o.total + '</span></li>'; }).join('');
+      BH.show('lastCard', true);
+      show('ok', '✓ ' + (r.code === 'ALREADY_SAVED' ? 'Already charged: ' : 'Charged ') + r.total + ' Barhams to ' + BH.esc(pending.who.name) + '<br>New balance: <b>' + r.balance + '</b>',
+        '<button class="btn primary" id="newBtn" type="button" style="margin-top:10px">New order</button>');
+      pending = null; cart = {}; renderCart(); renderMenu();
+      $('newBtn').onclick = function () { closePay(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    });
+  }
+
+  var saved = BH.store(KEY);
+  if (saved && saved.session) { S = saved; start(); }
+})();
+</script>
+</body>
+</html>
