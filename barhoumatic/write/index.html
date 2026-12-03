@@ -164,14 +164,14 @@
     $('qrBtn').textContent = qr.running() ? '⏹ Stop camera' : '📷 Scan QR';
   });
   $('nfcBtn').addEventListener('click', function () {
-    if (!BH.hasNFC && BH.isIOS) { if (!cur) { alertMsg('warn', 'Choose a player first.'); return; } $('nfcState').innerHTML = '<b>Opening NFC Helper for ' + BH.esc(cur.id + ' ' + cur.name) + '…</b> Tap Open, then hold the bracelet at the top of the iPhone.'; iosWriteLink(); return; }
+    if (!BH.hasNFC && BH.isIOS) { if (!cur) { alertMsg('warn', 'Choose a player first.'); return; } armTap(); return; }
     if (nfc.running()) nfc.stop(); else { qr.stop(); nfc.start(); }
   });
   $('qrBtn').addEventListener('click', function () { if (qr.running()) qr.stop(); else qr.start(); });
   $('manualBtn').addEventListener('click', function () { var c = BH.normCode($('manual').value); if (c) { $('manual').value = ''; onScan({ codes: [c], via: 'typed', raw: c }); } });
   if (!BH.hasNFC) {
     BH.show('chipLbl', false);
-    if (BH.isIOS) { $('nfcBtn').textContent = '📶 Tap NFC (iPhone)'; $('nfcState').textContent = 'iPhone: press 📶 Tap NFC (iPhone), tap Open, hold the bracelet at the top of the iPhone. NFC Helper writes our link on it and you come back here, linked. After that a normal iPhone tap on the bracelet opens the website.'; }
+    if (BH.isIOS) { $('nfcBtn').textContent = '📶 Tap NFC (iPhone)'; $('nfcState').textContent = 'iPhone (Safari, no app): press 📶 Tap NFC (iPhone), hold the bracelet at the top of the iPhone and tap the banner. It comes back here, linked, and the next player is ready: just tap the next bracelet.'; }
     else { $('nfcBtn').disabled = true; $('nfcState').textContent = 'No NFC in this browser. Use an Android phone (Chrome) or an iPhone.'; }
   }
 
@@ -202,7 +202,7 @@
   }
   function armTap() {
     BH.store(LINKMODE, { pid: cur.id, at: Date.now() });
-    $('nfcState').innerHTML = '<b>Ready for ' + BH.esc(cur.id + ' ' + cur.name) + ' (3 minutes).</b> Hold the bracelet at the top of the iPhone now and tap the banner that appears.';
+    $('nfcState').innerHTML = '<b>Ready for ' + BH.esc(cur.id + ' ' + cur.name) + ' (3 minutes).</b> Hold the bracelet at the top of the iPhone now and tap the banner that appears. No banner? That bracelet has no link on it yet: write it once from an Android phone.';
   }
   $('iosBtn').addEventListener('click', function () {
     if (!cur) { alertMsg('warn', 'Choose a player first.'); return; }
@@ -216,7 +216,7 @@
     var lm = BH.store(LINKMODE); BH.store(LINKMODE, null);
     var code = BH.normCode(BH.TAP_URL + decodeURIComponent(t));
     var p = lm && players.filter(function (x) { return x.id === lm.pid; })[0];
-    if (!p || Date.now() - lm.at > LINK_MS) { alertMsg('warn', 'Bracelet read (' + BH.esc(code) + '), but no player was waiting. Choose the player, press 📲 Link with an iPhone tap, then tap again.'); return; }
+    if (!p || Date.now() - lm.at > LINK_MS) { alertMsg('warn', 'Bracelet read (' + BH.esc(code) + '), but no player was waiting. Choose the player, press 📶 Tap NFC (iPhone), then tap the bracelet again.'); return; }
     pick(p);
     pending = { codes: [code], via: 'iPhone tap', player: p };
     doLink(false);
@@ -277,11 +277,13 @@
         return alertMsg('err', BH.esc(BH.fmtErr(r)));
       }
       p.bracelet = 'VERIFIED';
+      var pending0via = pending && pending.via || '';
       pending = null;
       var nx = nextOpen(players.indexOf(p));
       var html = '✓ Linked to <b>' + BH.esc(p.id + ' ' + p.name) + '</b>' + (nx ? '<br>Next: ' + BH.esc(nx.id + ' ' + nx.name) : '<br>All done 🎉');
       if (navigator.vibrate) navigator.vibrate([60, 60, 60]);
       pick(nx); alertMsg('ok', html);
+      if (/^iPhone tap/.test(pending0via) && nx) armTap();   // iPhone: the next player is ready straight away, just tap the next bracelet
       camNext(1500);
       if (r.moved) load();   // another player lost this bracelet: refresh their status
     });
