@@ -164,7 +164,7 @@
     $('qrBtn').textContent = qr.running() ? '⏹ Stop camera' : '📷 Scan QR';
   });
   $('nfcBtn').addEventListener('click', function () {
-    if (!BH.hasNFC && BH.isIOS) { if (!cur) { alertMsg('warn', 'Choose a player first.'); return; } $('nfcState').innerHTML = '<b>Opening NFC Helper for ' + BH.esc(cur.id + ' ' + cur.name) + '…</b> Tap Open, then hold the bracelet at the top of the iPhone.'; BH.iosRead({ pid: cur.id }); return; }
+    if (!BH.hasNFC && BH.isIOS) { if (!cur) { alertMsg('warn', 'Choose a player first.'); return; } iosWriteLink(); return; }
     if (nfc.running()) nfc.stop(); else { qr.stop(); nfc.start(); }
   });
   $('qrBtn').addEventListener('click', function () { if (qr.running()) qr.stop(); else qr.start(); });
