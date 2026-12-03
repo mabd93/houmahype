@@ -346,11 +346,36 @@
         busy = false;
         if (r.code === 'SESSION_EXPIRED') return logout();
         cur = null; fill(null);
+        if (r.code === 'NOT_FOUND' && S.me && S.me.perms && S.me.perms.admin) return linkHere(s.codes);
         show('err', r.code === 'NOT_FOUND' ? '❌ This bracelet is not linked to any player yet. Ask an admin to link it (Write).' : '❌ ' + BH.esc(BH.fmtErr(r)));
       });
     };
     tryNext();
   }
+  /* admin on iPhone: tap an unlinked bracelet -> notification -> link it right here (no app, nothing written on the chip) */
+  function linkHere(codes) {
+    show('warn', '❓ This bracelet is not linked yet. Loading players…');
+    BH.api('admin.participants', { session: S.session }).then(function (r) {
+      if (!r.ok) return show('err', '❌ ' + BH.esc(BH.fmtErr(r)));
+      var ps = r.participants.filter(function (p) { return p.status === 'ACTIVE'; });
+      var nx = ps.filter(function (p) { return p.bracelet !== 'VERIFIED'; })[0];
+      show('warn', '❓ This bracelet is not linked yet. Link it to:',
+        '<div class="row" style="margin-top:8px"><input id="lhId" value="' + BH.esc(nx ? nx.id : '') + '" placeholder="M001" autocapitalize="characters" style="flex:0 0 110px">' +
+        '<button class="btn go" id="lhBtn" type="button">Link</button></div><p class="muted" id="lhName" style="margin-top:6px"></p>');
+      var nameOf = function () { var id = BH.cleanId($('lhId').value); var p = ps.filter(function (x) { return x.id === id; })[0]; $('lhName').textContent = p ? p.name + ' · ' + p.team + (p.bracelet === 'VERIFIED' ? ' (already has a bracelet: this one is added)' : '') : (id ? 'No player with this ID' : ''); return p; };
+      $('lhId').addEventListener('input', nameOf); nameOf();
+      $('lhBtn').onclick = function () {
+        var p = nameOf(); if (!p) return;
+        $('lhBtn').disabled = true;
+        BH.api('link.bracelet', { session: S.session, participantId: p.id, codes: codes, overwrite: false }).then(function (k) {
+          if (!k.ok) { $('lhBtn').disabled = false; return show('err', '❌ ' + BH.esc(BH.fmtErr(k))); }
+          if (navigator.vibrate) navigator.vibrate([60, 60, 60]);
+          onScan({ codes: codes, via: 'link' });   // opens the player card
+        });
+      };
+    });
+  }
+
   function fill(p) {
     $('pId').textContent = p ? p.id : ''; $('pName').textContent = p ? p.name : 'Unknown bracelet';
     $('pCamp').textContent = p ? (p.camp || 'No camp') : ''; $('pCamp').className = 'pill ' + (p && p.camp || 'none');
