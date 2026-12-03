@@ -8,13 +8,8 @@
 <title>Barhoumatic Event IV · HoumaHype</title>
 <link rel="stylesheet" href="/barhoumatic/bh.css">
 <script>
-  // Bracelet links (…/barhoumatic/?t=CODE) go to the organiser screen,
-  // or to Write when an admin just pressed "Link with an iPhone tap" (3 minutes).
-  (function () {
-    var q = location.search; if (!/[?&]t=/.test(q)) return;
-    var lm = null; try { lm = JSON.parse(localStorage.getItem('bh_linkmode') || 'null'); } catch (e) {}
-    location.replace((lm && Date.now() - lm.at < 180000 ? '/barhoumatic/write/' : '/barhoumatic/organisers/') + q);
-  })();
+  // Old bracelet / QR links (…/barhoumatic/?t=CODE) go straight to the organiser screen.
+  (function () { var q = location.search; if (/[?&]t=/.test(q)) location.replace('/barhoumatic/organisers/' + q); })();
 </script>
 </head>
 <body>
