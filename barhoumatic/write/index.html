@@ -42,8 +42,8 @@
         <button class="btn hidden" id="qrBtn" type="button">📷 Scan QR</button>
       </div>
       <div id="iosBox" class="hidden" style="margin-top:10px">
-        <button class="btn blue" id="iosBtn" type="button">📲 Write with iPhone (NFC Helper)</button>
-        <p class="muted" style="margin-top:6px">Needs the free app <a href="https://apps.apple.com/app/nfc-helper/id6472720100" target="_blank" rel="noopener">NFC Helper</a> (install once). Tap the button, hold the bracelet at the top of the iPhone, and you come back here linked.</p>
+        <button class="btn blue" id="iosBtn" type="button">📲 Link with an iPhone tap</button>
+        <p class="muted" id="iosHelp" style="margin-top:6px">iPhone, Safari only — no app. Press the button, then hold the bracelet at the top of the iPhone and tap the banner that appears. Safari opens again and links it. Or use 📷 Scan QR on the bracelet.</p>
       </div>
       <div id="scanBox" class="scanbox hidden" style="margin-top:10px"></div>
       <p id="nfcState" class="muted" style="margin-top:8px"></p>
@@ -96,6 +96,8 @@
       if (cur) cur = players.filter(function (p) { return p.id === cur.id; })[0] || null;
       if (!cur) pick(nextOpen(-1)); else renderList();
       iosReturn();
+      iosWriteBack();
+      iosReadBack();
     });
   }
   function linked(p) { return p.bracelet === 'VERIFIED'; }
@@ -144,44 +146,89 @@
   /* ---------- scanning ---------- */
   var nfc = new BH.NFC(onScan, function (st, err) {
     var t = { listening: '📶 Listening — hold each bracelet to the back of the phone.', stopped: '', unsupported: 'This phone/browser has no Web NFC. Use Android + Chrome, or scan the QR.',
-      denied: 'NFC permission was blocked. Allow NFC for this site in Chrome settings, and turn NFC on in the phone settings.', error: 'NFC error: ' + (err && err.message || 'is NFC turned on?'),
+      denied: 'NFC is blocked for this site. In Chrome tap the icon left of houmahype.com in the address bar → Permissions → NFC → Allow (or Chrome ⋮ → Settings → Site settings → NFC devices → remove houmahype.com from Blocked). Then reload this page.', error: 'NFC error: ' + (err && err.message || 'is NFC turned on?'),
       readerror: 'Could not read that tag. Hold it still for a second.', empty: 'This tag is empty — no link and no ID. Scan its QR instead.' }[st];
     $('nfcState').textContent = t || '';
     $('nfcBtn').textContent = nfc.running() ? '⏹ Stop NFC' : '📶 Tap NFC';
     $('nfcBtn').classList.toggle('listening', nfc.running());
   });
-  var qr = new BH.QR($('scanBox'), onScan, function (st, err) {
+  // iPhone: no NFC in Safari -> the camera is the reader. It opens by itself and stays ready for the next bracelet.
+  var camAuto = false, lastQR = '';   // (bracelets have no QR: iPhones use tap + banner)
+  function camNext(ms) { if (camAuto && S) setTimeout(function () { if (!qr.running()) qr.start(); }, ms || 1200); }
+  var qr = new BH.QR($('scanBox'), function (s) {
+    if (camAuto && s.codes[0] === lastQR) { camNext(600); return; }   // same bracelet still in front of the camera
+    lastQR = s.codes[0]; onScan(s);
+  }, function (st, err) {
     if (st === 'camera') $('nfcState').textContent = 'Camera not available: ' + (err && err.message || 'allow the camera for this site');
     if (st === 'noqr') $('nfcState').textContent = 'QR reader could not load. Type the link instead.';
     $('qrBtn').textContent = qr.running() ? '⏹ Stop camera' : '📷 Scan QR';
   });
-  $('nfcBtn').addEventListener('click', function () { if (nfc.running()) nfc.stop(); else { qr.stop(); nfc.start(); } });
+  $('nfcBtn').addEventListener('click', function () {
+    if (!BH.hasNFC && BH.isIOS) { if (!cur) { alertMsg('warn', 'Choose a player first.'); return; } $('nfcState').innerHTML = '<b>Opening NFC Helper for ' + BH.esc(cur.id + ' ' + cur.name) + '…</b> Tap Open, then hold the bracelet at the top of the iPhone.'; BH.iosRead({ pid: cur.id }); return; }
+    if (nfc.running()) nfc.stop(); else { qr.stop(); nfc.start(); }
+  });
   $('qrBtn').addEventListener('click', function () { if (qr.running()) qr.stop(); else qr.start(); });
   $('manualBtn').addEventListener('click', function () { var c = BH.normCode($('manual').value); if (c) { $('manual').value = ''; onScan({ codes: [c], via: 'typed', raw: c }); } });
   if (!BH.hasNFC) {
     BH.show('chipLbl', false);
-    if (BH.isIOS) { BH.show('nfcBtn', false); BH.show('iosBox', true); $('nfcState').textContent = ''; }
-    else { $('nfcBtn').disabled = true; $('nfcState').textContent = 'No Web NFC here. Use Android + Chrome for NFC, or 📷 Scan QR.'; }
+    if (BH.isIOS) { $('nfcBtn').textContent = '📶 Tap NFC (iPhone)'; $('nfcState').textContent = 'iPhone: press 📶 Tap NFC (iPhone), tap Open, hold the bracelet at the top of the iPhone. NFC Helper reads the chip ID and you come back here, linked. Nothing is written on the bracelet.'; }
+    else { $('nfcBtn').disabled = true; $('nfcState').textContent = 'No NFC in this browser. Use an Android phone (Chrome) or an iPhone.'; }
   }
 
-  /* ---------- iPhone: NFC Helper app writes our link on the chip, then calls this page back with the chip ID ---------- */
+  /* ---------- iPhone (Safari only, no app): the iPhone itself reads the bracelet and opens our link
+     (houmahype.com/barhoumatic/?t=CODE). The hub sees "link mode" and sends the tap here. ---------- */
+  var LINKMODE = 'bh_linkmode', LINK_MS = 3 * 60 * 1000;
+  /* iPhone linking through NFC Helper: it writes our link on the chip (so later a plain tap shows the banner)
+     and comes back here with ?L=PLAYER.CODE (+ tagid = the chip serial, if the app sends it). */
+  function iosWriteLink() {
+    var b = new Uint8Array(6); crypto.getRandomValues(b);
+    var code = 'HB' + Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    $('nfcState').innerHTML = '<b>Opening NFC Helper for ' + BH.esc(cur.id + ' ' + cur.name) + '…</b> Tap Open, then hold the bracelet at the top of the iPhone.';
+    // only ONE '&' in the whole link (between url and callback), so NFC Helper can't mix the two up;
+    // it fills {serialnumber} with the chip ID after writing
+    BH.go('nfchelper://write?url=' + BH.TAP_URL + code + '&callback=' + location.origin + '/barhoumatic/write/?L=' + cur.id + '.' + code + '.{serialnumber}');
+  }
+  function iosWriteBack() {
+    var href = location.href, m = href.match(/[?&]L=([MWX]\d{3})\.(HB[0-9a-f]{12})/);
+    if (!m) return;
+    var tg = href.match(/[?&]L=[MWX]\d{3}\.HB[0-9a-f]{12}\.([0-9A-Fa-f:\-]{6,})/) || href.match(/tagid=([0-9A-Fa-f:\-]{6,})/);
+    history.replaceState(null, '', location.pathname);
+    var p = players.filter(function (x) { return x.id === m[1]; })[0];
+    if (!p) { alertMsg('warn', 'Player ' + BH.esc(m[1]) + ' was not found. Try again.'); return; }
+    var codes = [m[2]]; if (tg) codes.push(BH.serialCode(tg[1]));
+    pick(p);
+    pending = { codes: codes, via: 'iPhone NFC', player: p };
+    doLink(false);
+  }
+  function armTap() {
+    BH.store(LINKMODE, { pid: cur.id, at: Date.now() });
+    $('nfcState').innerHTML = '<b>Ready for ' + BH.esc(cur.id + ' ' + cur.name) + ' (3 minutes).</b> Hold the bracelet at the top of the iPhone now and tap the banner that appears. No banner? That bracelet has no link on it yet: write it once from an Android phone.';
+  }
   $('iosBtn').addEventListener('click', function () {
     if (!cur) { alertMsg('warn', 'Choose a player first.'); return; }
-    var code = 'HB' + BH.rid().slice(0, 12);
-    var back = location.origin + '/barhoumatic/write/?L=' + cur.id + '.' + code;
-    BH.store('bh_ios_pending', { pid: cur.id, code: code, at: Date.now() });
-    BH.go('nfchelper://write?url=' + BH.TAP_URL + code + '&callback=' + back);
+    BH.store(LINKMODE, { pid: cur.id, at: Date.now() });
+    $('iosHelp').innerHTML = '<b>Ready for ' + BH.esc(cur.id + ' ' + cur.name) + ' (3 minutes).</b> Hold the bracelet at the top of the iPhone now and tap the banner that appears.';
   });
   function iosReturn() {
-    var href = location.href, m = href.match(/[?&#]L=([MWX]\d{3})\.(HB[0-9a-f]{12})/);
-    if (!m) return;
+    var t = (location.search.match(/[?&]t=([^&#]+)/) || [])[1];
+    if (!t) return;
     history.replaceState(null, '', location.pathname);
-    var tag = (href.match(/tagid=([0-9A-Fa-f:\-]+)/) || [])[1];
-    var p = players.filter(function (x) { return x.id === m[1]; })[0];
-    if (!p) { alertMsg('err', 'Player ' + BH.esc(m[1]) + ' not found.'); return; }
-    var codes = [m[2]]; if (tag) codes.push(BH.serialCode(tag));
+    var lm = BH.store(LINKMODE); BH.store(LINKMODE, null);
+    var code = BH.normCode(BH.TAP_URL + decodeURIComponent(t));
+    var p = lm && players.filter(function (x) { return x.id === lm.pid; })[0];
+    if (!p || Date.now() - lm.at > LINK_MS) { alertMsg('warn', 'Bracelet read (' + BH.esc(code) + '), but no player was waiting. Choose the player, press 📶 Tap NFC (iPhone), then tap the bracelet again.'); return; }
     pick(p);
-    pending = { codes: codes, via: 'iPhone', player: p };
+    pending = { codes: [code], via: 'iPhone tap', player: p };
+    doLink(false);
+  }
+
+  function iosReadBack() {
+    var r = BH.iosReadResult(); if (!r) return;
+    if (r.error) { alertMsg('warn', 'NFC Helper did not send the bracelet ID. Press 📶 Tap NFC again.'); return; }
+    var p = r.extra && players.filter(function (x) { return x.id === r.extra.pid; })[0];
+    if (!p) { alertMsg('warn', 'Bracelet read (' + BH.esc(r.code) + '), but no player was chosen. Choose the player and press 📶 Tap NFC again.'); return; }
+    pick(p);
+    pending = { codes: [r.code], via: 'iPhone NFC', player: p };
     doLink(false);
   }
 
@@ -230,11 +277,14 @@
         return alertMsg('err', BH.esc(BH.fmtErr(r)));
       }
       p.bracelet = 'VERIFIED';
+      var pending0via = pending && pending.via || '';
       pending = null;
       var nx = nextOpen(players.indexOf(p));
       var html = '✓ Linked to <b>' + BH.esc(p.id + ' ' + p.name) + '</b>' + (nx ? '<br>Next: ' + BH.esc(nx.id + ' ' + nx.name) : '<br>All done 🎉');
       if (navigator.vibrate) navigator.vibrate([60, 60, 60]);
       pick(nx); alertMsg('ok', html);
+      if (/^iPhone tap/.test(pending0via) && nx) armTap();   // iPhone: the next player is ready straight away, just tap the next bracelet
+      camNext(1500);
       if (r.moved) load();   // another player lost this bracelet: refresh their status
     });
   }
@@ -244,6 +294,7 @@
     $('who').textContent = 'Logged in as ' + S.me.name + ' (admin)';
     load();
     nfc.autoStart();
+    camNext(300);
   }
   var saved = BH.store(KEY);
   if (saved && saved.me && saved.me.perms && saved.me.perms.admin) { S = saved; start(); }
