@@ -20,6 +20,10 @@
   .cartBar .tot{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
   .cartBar .tot b{font-size:24px}
   #search{margin-top:4px}
+  #staffBox summary{cursor:pointer;list-style:none}
+  #shopTabs .btn.on{background:var(--accent,#ffcc00);color:#000}
+  .amt.plus{color:var(--ok,#3ddc84)} .amt.minus{color:var(--err,#ff5d5d)}
+  #txnList li{align-items:flex-start}
 </style>
 </head>
 <body>
@@ -27,20 +31,39 @@
   <header class="top"><a href="/barhoumatic/">← Barhoumatic</a><button id="logout" class="hidden" type="button">Log out</button></header>
 
   <section id="loginBox">
-    <h1>Senses <span>login</span></h1>
-    <p class="sub">For the Senses team only. Use the Account ID and PIN your admin gave you.</p>
-    <form id="loginForm" class="card" autocomplete="on">
-      <label for="aid">Account ID</label>
-      <input id="aid" name="username" autocomplete="username" placeholder="S01" autocapitalize="characters" required>
-      <label for="pin">PIN</label>
-      <input id="pin" name="password" type="password" autocomplete="current-password" inputmode="numeric" required>
-      <p id="loginMsg" class="msg err hidden" style="margin-top:12px"></p>
-      <button class="btn primary" style="margin-top:14px" id="loginBtn">Log in</button>
-    </form>
+    <h1>Senses <span>menu</span></h1>
+    <p class="sub">All prices are in Barhams. Pay at the Senses counter by tapping your bracelet.</p>
+    <details class="card" id="staffBox">
+      <summary><b>🔐 Staff login</b> <span class="muted">· Senses team, Loqa, admins</span></summary>
+      <form id="loginForm" autocomplete="on" style="margin-top:10px">
+        <label for="aid">Account ID</label>
+        <input id="aid" name="username" autocomplete="username" placeholder="S01" autocapitalize="characters" required>
+        <label for="pin">PIN</label>
+        <input id="pin" name="password" type="password" autocomplete="current-password" inputmode="numeric" required>
+        <p id="loginMsg" class="msg err hidden" style="margin-top:12px"></p>
+        <button class="btn primary" style="margin-top:14px" id="loginBtn">Log in</button>
+      </form>
+    </details>
+    <div class="card" id="pubCard">
+      <input id="pubSearch" placeholder="Search the menu">
+      <div id="pubMenu"><p class="muted">Loading the menu…</p></div>
+    </div>
   </section>
 
   <section id="appBox" class="hidden">
-    <div class="whoBox"><p class="sec" style="margin:0 0 2px">Senses ☕</p><h1 class="whoName" id="whoName">…</h1><p class="sub" id="who"></p></div>
+    <div class="whoBox"><p class="sec" style="margin:0 0 2px" id="whoSec">Senses ☕</p><h1 class="whoName" id="whoName">…</h1><p class="sub" id="who"></p></div>
+    <div class="row hidden" id="shopTabs" style="margin-bottom:12px">
+      <button class="btn small" type="button" data-tab="SENSES">☕ Senses</button>
+      <button class="btn small" type="button" data-tab="OURS">⚡ Our menu</button>
+      <button class="btn small" type="button" data-tab="TXN">🧾 Transactions</button>
+    </div>
+
+    <div class="card hidden" id="txnCard">
+      <h2>All Barhams transactions</h2>
+      <p class="muted" id="txnTot"></p>
+      <div class="row"><input id="txnQ" placeholder="Search name, ID, team, item, staff"><button class="btn small" id="txnBtn" type="button" style="flex:0 0 96px">Search</button></div>
+      <ul class="hist" id="txnList"></ul>
+    </div>
 
     <!-- step 2: bracelet -->
     <div class="card hidden" id="payCard">
@@ -56,7 +79,7 @@
 
     <!-- step 1: menu -->
     <div class="card" id="menuCard">
-      <h2>New order</h2>
+      <h2 id="menuTitle">New order</h2>
       <input id="search" placeholder="Search the menu">
       <div id="menu"><p class="muted">Loading the menu…</p></div>
       <div class="cartBar">
@@ -74,33 +97,92 @@
 <script src="/barhoumatic/bh.js"></script>
 <script>
 (function () {
-  var $ = BH.$, KEY = 'bh_senses', CART = 'bh_senses_cart', S = null, items = [], byId = {}, cart = {}, busy = false, pending = null, lastOrders = [];
+  var $ = BH.$, KEY = 'bh_senses', CART0 = 'bh_senses_cart', CART = CART0, SHOP = 'SENSES', S = null, items = [], byId = {}, cart = {}, busy = false, pending = null, lastOrders = [];
 
   /* ---------- login ---------- */
-  function logout() { BH.store(KEY, null); S = null; nfc.stop(); BH.show('appBox', false); BH.show('logout', false); BH.show('loginBox', true); }
+  function logout() { BH.store(KEY, null); S = null; nfc.stop(); BH.show('appBox', false); BH.show('logout', false); BH.show('loginBox', true); loadPublic(); }
   $('aid').addEventListener('input', function () { this.value = this.value.toUpperCase(); });
   $('loginForm').addEventListener('submit', function (e) {
     e.preventDefault(); BH.show('loginMsg', false); $('loginBtn').disabled = true;
     BH.api('login', { assistantId: BH.cleanId($('aid').value.trim()), pin: BH.cleanPin($('pin').value) }).then(function (r) {
       $('loginBtn').disabled = false;
       if (!r.ok) { $('loginMsg').textContent = BH.fmtErr(r); BH.show('loginMsg', true); return; }
-      if (!r.me || !(r.me.role === 'SENSES' || (r.me.perms && r.me.perms.admin))) { $('loginMsg').textContent = 'This page is for the Senses team. Organisers use the Organisers page.'; BH.show('loginMsg', true); return; }
+      if (!r.me || !(r.me.role === 'SENSES' || r.me.role === 'SALES' || (r.me.perms && r.me.perms.admin))) { $('loginMsg').textContent = 'This login is for the Senses team, Loqa and admins. Organisers use the Organisers page.'; BH.show('loginMsg', true); return; }
       $('pin').value = ''; S = { session: r.session, me: r.me }; BH.store(KEY, S); start();
     });
   });
   $('logout').addEventListener('click', logout);
 
+  function seller() { return S && S.me && (S.me.role === 'SALES' || (S.me.perms && S.me.perms.admin)); }
   function start() {
     BH.show('loginBox', false); BH.show('appBox', true); BH.show('logout', true);
-    $('whoName').textContent = S.me.name; $('who').textContent = (S.me.id || '') + ' · Senses seller';
-    BH.api('shop.menu', { session: S.session, shop: 'SENSES' }).then(function (r) {
-      if (!r.ok) { if (r.code === 'SESSION_EXPIRED' || r.code === 'NOT_AUTHORIZED') return logout(); $('menu').innerHTML = '<p class="msg err">' + BH.esc(BH.fmtErr(r)) + '</p>'; return; }
+    $('whoName').textContent = S.me.name;
+    $('whoSec').textContent = seller() ? 'Sales 🛒' : 'Senses ☕';
+    $('who').textContent = (S.me.id || '') + (seller() ? ' · sell from every menu' : ' · Senses seller');
+    BH.show('shopTabs', seller());
+    var last = seller() ? BH.store('bh_senses_tab') : null;
+    openTab(last === 'OURS' ? 'OURS' : 'SENSES', true);
+  }
+  function openTab(tab, first) {
+    [].forEach.call(document.querySelectorAll('#shopTabs [data-tab]'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === tab); });
+    if (tab === 'TXN') { BH.show('payCard', false); BH.show('menuCard', false); BH.show('txnCard', true); loadTxn(); return; }
+    BH.show('txnCard', false); BH.show('payCard', false); BH.show('menuCard', true); pending = null;
+    BH.store('bh_senses_tab', tab);
+    loadShop(tab, first);
+  }
+  function loadShop(shop, first) {
+    SHOP = shop; CART = shop === 'SENSES' ? CART0 : CART0 + '_' + shop;
+    $('menuTitle').textContent = shop === 'SENSES' ? 'New order · Senses' : 'New order · Our menu';
+    $('menu').innerHTML = '<p class="muted">Loading the menu…</p>'; items = []; byId = {}; cart = BH.store(CART) || {}; renderCart();
+    BH.api('shop.menu', { session: S.session, shop: shop }).then(function (r) {
+      if (SHOP !== shop) return;
+      if (!r.ok) { if (r.code === 'SESSION_EXPIRED') return logout(); $('menu').innerHTML = '<p class="msg err">' + BH.esc(BH.fmtErr(r)) + '</p>'; return; }
       items = r.items || []; byId = {}; items.forEach(function (it) { byId[it.id] = it; });
       cart = BH.store(CART) || {}; Object.keys(cart).forEach(function (k) { if (!byId[k]) delete cart[k]; });
       renderMenu(); renderCart();
-      iosReadBack();
+      if (first) iosReadBack();
     });
   }
+  $('shopTabs').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) openTab(b.getAttribute('data-tab')); });
+
+  /* ---------- all transactions (Loqa + admins) ---------- */
+  function loadTxn() {
+    $('txnList').innerHTML = '<li class="muted">Loading…</li>';
+    BH.api('shop.ledger', { session: S.session, q: $('txnQ').value.trim(), limit: 200 }).then(function (r) {
+      if (!r.ok) { if (r.code === 'SESSION_EXPIRED') return logout(); $('txnList').innerHTML = '<li class="msg err">' + BH.esc(BH.fmtErr(r)) + '</li>'; return; }
+      var t = r.totals || {};
+      $('txnTot').textContent = (t.count || 0) + ' transactions · ' + (t.spent || 0) + ' Barhams spent · ' + (t.added || 0) + ' Barhams added';
+      $('txnList').innerHTML = (r.items || []).map(function (x) {
+        var plus = x.amount > 0;
+        return '<li><span>' + BH.esc(x.time) + ' · <b>' + BH.esc(x.who) + '</b> <small class="muted">' + BH.esc(x.pid) + (x.team ? ' · ' + BH.esc(x.team) : '') + '</small><br>' +
+          '<small>' + BH.esc(x.item || x.type) + '</small><br><small class="muted">by ' + BH.esc(x.by) + (x.status !== 'COMMITTED' ? ' · ' + BH.esc(x.status) : '') + ' · left ' + x.after + '</small></span>' +
+          '<span class="amt ' + (plus ? 'plus' : 'minus') + '">' + (plus ? '+' : '−') + Math.abs(x.amount) + '</span></li>';
+      }).join('') || '<li class="muted">No transactions yet.</li>';
+    });
+  }
+  $('txnBtn').addEventListener('click', loadTxn);
+  $('txnQ').addEventListener('keydown', function (e) { if (e.key === 'Enter') loadTxn(); });
+
+  /* ---------- public menu (no login) ---------- */
+  var pubItems = null;
+  function renderPublic() {
+    if (!pubItems) return;
+    var q = $('pubSearch').value.trim().toLowerCase(), h = '', lastCat = '';
+    pubItems.forEach(function (it) {
+      if (q && (it.name + ' ' + it.cat).toLowerCase().indexOf(q) < 0) return;
+      if (it.cat !== lastCat) { h += '<p class="cat">' + BH.esc(it.cat) + '</p>'; lastCat = it.cat; }
+      h += '<div class="item"><div class="nm"><b>' + BH.esc(it.name) + '</b></div><span><b>' + it.price + '</b> <span class="pr">Barhams</span></span></div>';
+    });
+    $('pubMenu').innerHTML = h || '<p class="muted">Nothing matches.</p>';
+  }
+  function loadPublic() {
+    if (pubItems) return renderPublic();
+    BH.api('shop.public', {}).then(function (r) {
+      if (!r.ok) { $('pubMenu').innerHTML = '<p class="msg err">' + BH.esc(BH.fmtErr(r)) + '</p>'; return; }
+      pubItems = r.items || []; renderPublic();
+    });
+  }
+  $('pubSearch').addEventListener('input', renderPublic);
 
   /* ---------- menu + cart ---------- */
   function renderMenu() {
@@ -194,7 +276,7 @@
   function sendPay() {
     if (!pending || busy) return; busy = true; $('okBtn').disabled = true;
     var list = Object.keys(cart).filter(function (k) { return cart[k] > 0; }).map(function (k) { return { id: k, qty: cart[k] }; });
-    BH.api('shop.buy', { session: S.session, shop: 'SENSES', token: pending.token, items: list, requestId: pending.rid }).then(function (r) {
+    BH.api('shop.buy', { session: S.session, shop: SHOP, token: pending.token, items: list, requestId: pending.rid }).then(function (r) {
       busy = false;
       if (!r.ok) {
         if (r.code === 'SESSION_EXPIRED') return logout();
@@ -214,7 +296,7 @@
   }
 
   var saved = BH.store(KEY);
-  if (saved && saved.session) { S = saved; start(); }
+  if (saved && saved.session) { S = saved; start(); } else loadPublic();
 })();
 </script>
 </body>
