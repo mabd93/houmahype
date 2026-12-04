@@ -16,6 +16,9 @@
   td.ok { color:var(--ok); font-weight:700; } td.no { color:var(--err); font-weight:800; }
   td small { display:block; color:var(--muted); font-weight:400; }
   tr.miss td:first-child b { color:var(--err); }
+  .chk li { align-items:flex-start; } .chk .tick { font-size:20px; line-height:1; margin-right:8px; }
+  .chk li.no b { color:var(--err); } .chk li.yes b { color:var(--ok); }
+  #chkRounds .btn.on { background:var(--accent,#ffcc00); color:#000; }
   .pill2 { display:inline-block; padding:3px 9px; border-radius:99px; font-size:13px; font-weight:700; background:var(--card2); }
 </style>
 </head>
@@ -38,7 +41,12 @@
 
   <section id="appBox" class="hidden">
     <div class="whoBox"><p class="sec" style="margin:0 0 2px">Score check 📋</p><h1 class="whoName" id="whoName">…</h1><p class="sub" id="state"></p></div>
-    <div class="card" style="margin-top:14px">
+    <div class="card" style="margin-top:14px" id="chkCard">
+      <div class="row" style="align-items:center"><h2 style="margin:0">✅ Round checklist</h2><button class="btn small" id="chkRef" type="button" style="flex:0 0 110px">↻ Refresh</button></div>
+      <div class="row" id="chkRounds" style="flex-wrap:wrap;gap:6px;margin:10px 0 4px"></div>
+      <div id="chk"><p class="muted">Loading…</p></div>
+    </div>
+    <div class="card">
       <div class="row" style="align-items:center"><h2 style="margin:0">Game leaders per round</h2><button class="btn small" id="refBtn" type="button" style="flex:0 0 110px">↻ Refresh</button></div>
       <p class="muted" style="margin:6px 0 10px"><span style="color:var(--ok)">✓ green</span> = gave points in that round · <b style="color:var(--err)">✗ red</b> = no points yet</p>
       <div class="tbl" id="grid"><p class="muted">Loading…</p></div>
@@ -87,6 +95,7 @@
     BH.api('shop.scores', { session: S.session }).then(function (r) {
       if (!r.ok) { if (r.code === 'SESSION_EXPIRED' || r.code === 'NOT_AUTHORIZED') return logout(); $('grid').innerHTML = '<p class="msg err">' + BH.esc(BH.fmtErr(r)) + '</p>'; return; }
       var rounds = (r.rounds || []).map(function (x) { return x.round; });
+      lastScores = r; drawChecklist();
       $('state').textContent = r.round ? 'Round ' + r.round + (r.state === 'RUNNING' ? ' is on' : '') + ' · checked ' + new Date().toTimeString().slice(0, 5) : 'No round started yet';
       if (!rounds.length) { $('grid').innerHTML = '<p class="muted">No round has started yet. When the admin starts round 1, this table fills in.</p>'; }
       else {
@@ -112,6 +121,28 @@
       $('board').innerHTML = (r.board || []).map(function (t, i) { return '<li><span><b>' + (i + 1) + '.</b> ' + BH.esc(t.name) + ' <small class="muted">' + BH.esc(t.camp) + '</small></span><span class="plus">' + t.score + '</span></li>'; }).join('') || '<li class="muted">No teams.</li>';
     });
   }
+  /* ---- round checklist: did every game leader give points? ---- */
+  function checklist(r, n) {
+    var L = r.leaders || [], done = L.filter(function (l) { return l.rounds && l.rounds[n]; }), miss = L.filter(function (l) { return !(l.rounds && l.rounds[n]); });
+    var pct = L.length ? Math.round(100 * done.length / L.length) : 0, all = L.length && !miss.length;
+    var h = '<p style="margin:6px 0 4px;font-weight:800;font-size:17px;color:' + (all ? 'var(--ok)' : 'var(--text)') + '">' + (all ? '🎉 ' : '') + 'Round ' + n + ': ' + done.length + ' / ' + L.length + ' game leaders gave points</p>';
+    h += '<div style="height:8px;border-radius:8px;background:var(--card2);overflow:hidden"><div style="height:100%;width:' + pct + '%;background:' + (all ? 'var(--ok)' : 'var(--accent,#ffcc00)') + '"></div></div>';
+    h += '<ul class="hist chk" style="margin-top:10px">';
+    h += miss.map(function (l) { return '<li class="no"><span><span class="tick" style="margin-right:6px">☐</span><b>' + BH.esc(l.game || l.id) + '</b> · ' + BH.esc(l.name) + ' <small class="muted">' + BH.esc(l.id) + '</small></span><span style="color:var(--err);font-weight:800">no points yet</span></li>'; }).join('');
+    h += done.map(function (l) { var c = l.rounds[n]; return '<li class="yes"><span><span class="tick" style="margin-right:6px">☑</span><b>' + BH.esc(l.game || l.id) + '</b> · ' + BH.esc(l.name) + ' <small class="muted">' + BH.esc(l.id) + '</small><br><small class="muted">' + BH.esc((c.teams || []).join(', ')) + '</small></span><span class="plus">' + (c.points > 0 ? '+' : '') + c.points + ' pts<br><small class="muted" style="font-weight:400">' + c.n + ' entr' + (c.n === 1 ? 'y' : 'ies') + '</small></span></li>'; }).join('');
+    return h + (L.length ? '' : '<li class="muted">No active game leaders.</li>') + '</ul>';
+  }
+  var lastScores = null, chkRound = null;
+  function drawChecklist() {
+    var r = lastScores; if (!r) return;
+    var rounds = (r.rounds || []).map(function (x) { return x.round; });
+    if (!rounds.length) { $('chkRounds').innerHTML = ''; $('chk').innerHTML = '<p class="muted">No round has started yet.</p>'; return; }
+    if (chkRound === null || rounds.indexOf(chkRound) < 0) chkRound = rounds.indexOf(r.round) >= 0 ? r.round : rounds[rounds.length - 1];
+    $('chkRounds').innerHTML = rounds.map(function (n) { return '<button class="btn small' + (n === chkRound ? ' on' : '') + '" type="button" data-r="' + n + '" style="flex:0 0 auto;width:auto;padding:6px 12px">Round ' + n + (n === r.round && r.state === 'RUNNING' ? ' ▶' : '') + '</button>'; }).join('');
+    $('chk').innerHTML = checklist(r, chkRound);
+  }
+  $('chkRounds').addEventListener('click', function (e) { var b = e.target.closest('[data-r]'); if (b) { chkRound = Number(b.getAttribute('data-r')); drawChecklist(); } });
+  $('chkRef').addEventListener('click', load);
   /* ---- change / remove points ---- */
   var lastEntries = [], pend = null;
   function out(kind, html) { var b = $('adjOut'); BH.show(b, true); b.innerHTML = '<div class="msg ' + kind + '">' + html + '</div>'; }
