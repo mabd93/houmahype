@@ -57,6 +57,13 @@
       <p id="nfcState" class="muted" style="margin-top:8px"></p>
     </div>
 
+    <!-- find by name (if the bracelet does not scan) -->
+    <div class="card hidden" id="findCard">
+      <h2 style="margin:0 0 8px">🔎 Find by name or team</h2>
+      <div class="row"><input id="findQ" placeholder="Name, player ID or team" autocomplete="off"><button class="btn small" id="findBtn" type="button" style="flex:0 0 96px">Search</button></div>
+      <ul class="hist" id="findList"></ul>
+    </div>
+
     <!-- player -->
     <div class="card hidden" id="pCard">
       <div id="pHead">
@@ -133,6 +140,7 @@
       buildButtons();
       nfc.autoStart();
       roundStartPolling(r.me);
+      BH.show('findCard', !!pm.manual);
       BH.show('priceCard', r.me.role === 'ADMIN'); BH.show('writeCard', r.me.role === 'ADMIN');
       var t = (location.search.match(/[?&]t=([^&]+)/) || [])[1];
       if (t) { history.replaceState(null, '', location.pathname); onScan({ codes: [BH.normCode(decodeURIComponent(t))], via: 'link' }); }
@@ -236,15 +244,37 @@
   });
   $('gameBtns').addEventListener('click', function (e) {
     var b = e.target.closest('[data-g]'); if (!b) return; var g = games[+b.getAttribute('data-g')], n = +b.getAttribute('data-n');
-    confirmAct('Give ' + cur.team + ' a score of ' + n + ' at ' + g.name + ' (every player gets ' + n + ')', 'go', function (rid) { return BH.api('org.addPoints', { session: S.session, token: cur.token, gameId: g.id, points: n, requestId: rid }); });
+    confirmAct('Give ' + cur.team + ' a score of ' + n + ' at ' + g.name + ' (every player gets ' + n + ')', 'go', function (rid) { return BH.api('org.addPoints', who({ gameId: g.id, points: n, requestId: rid })); });
   });
   $('ptsBtn').addEventListener('click', function () {
     var a = Math.floor(Number($('ptsAmt').value)), why = $('ptsWhy').value.trim(); if (!(a > 0) || why.length < 3) { show('warn', 'Write the points and a reason (3+ letters).'); return; }
-    confirmAct('Add ' + a + ' points to ' + cur.team + ' (' + why + ')', 'go', function (rid) { return BH.api('org.addPoints', { session: S.session, token: cur.token, points: a, reason: why, requestId: rid }); });
+    confirmAct('Add ' + a + ' points to ' + cur.team + ' (' + why + ')', 'go', function (rid) { return BH.api('org.addPoints', who({ points: a, reason: why, requestId: rid })); });
   });
   $('crBtn').addEventListener('click', function () {
     var a = Math.floor(Number($('crAmt').value)), why = $('crWhy').value.trim(); if (!(a > 0)) return;
     confirmAct('Add ' + a + ' Barhams to ' + cur.name, 'blue', function (rid) { return BH.api('credit', who({ amount: a, note: why, requestId: rid })); });
+  });
+  /* ---------- find by name ---------- */
+  function findRun() {
+    var q = $('findQ').value.trim(); if (q.length < 2) { $('findList').innerHTML = '<li class="muted">Type at least 2 letters.</li>'; return; }
+    $('findList').innerHTML = '<li class="muted">Searching…</li>';
+    BH.api('search', { session: S.session, q: q }).then(function (r) {
+      if (!r.ok) { if (r.code === 'SESSION_EXPIRED') return logout(); $('findList').innerHTML = '<li class="msg err">' + BH.esc(BH.fmtErr(r)) + '</li>'; return; }
+      $('findList').innerHTML = (r.results || []).map(function (x) {
+        return '<li data-id="' + BH.esc(x.id) + '" style="cursor:pointer"><span><b>' + BH.esc(x.name) + '</b><br><small class="muted">' + BH.esc(x.id) + ' · ' + BH.esc(x.team || '') + '</small></span><span class="btn small" style="flex:0 0 auto">Open</span></li>';
+      }).join('') || '<li class="muted">Nobody found.</li>';
+    });
+  }
+  $('findBtn').addEventListener('click', findRun);
+  $('findQ').addEventListener('keydown', function (e) { if (e.key === 'Enter') findRun(); });
+  $('findList').addEventListener('click', function (e) {
+    var li = e.target.closest('[data-id]'); if (!li) return;
+    var id = li.getAttribute('data-id'); BH.show('pCard', true); show('warn', 'Opening…');
+    BH.api('lookup', { session: S.session, participantId: id }).then(function (r) {
+      if (!r.ok) { if (r.code === 'SESSION_EXPIRED') return logout(); return show('err', '❌ ' + BH.esc(BH.fmtErr(r))); }
+      $('findList').innerHTML = ''; $('findQ').value = '';
+      showPlayer(r.participant, null);
+    });
   });
   function who(o) { o.session = S.session; if (cur.token) o.token = cur.token; else o.participantId = cur.id; return o; }
 
@@ -396,12 +426,12 @@
     var pm = S.me.perms;
     BH.show('chargeBox', !!(p && pm.wallet)); BH.show('pointsBox', !!(p && pm.score)); BH.show('creditBox', !!(p && pm.credit));
     BH.show('varBox', false);
-    var noTok = p && !cur.token;
+    var noTok = false;
     $('gameBtns').classList.toggle('hidden', !!noTok); $('ptsNeedScan').textContent = noTok ? 'To add points, scan the player\'s bracelet.' : '';
   }
   function showPlayer(p, token) {
     cur = { id: p.id, name: p.name, team: p.team, token: token };
-    fill(p);
+    BH.show('pCard', true); fill(p);
     if (p.status && p.status !== 'ACTIVE') show('err', p.name + ' is ' + p.status); else BH.show('out', false);
     $('pCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
