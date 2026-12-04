@@ -54,7 +54,7 @@
     <div class="whoBox"><p class="sec" style="margin:0 0 2px" id="whoSec">Senses ☕</p><h1 class="whoName" id="whoName">…</h1><p class="sub" id="who"></p></div>
     <div class="row hidden" id="shopTabs" style="margin-bottom:12px">
       <button class="btn small" type="button" data-tab="SENSES">☕ Senses</button>
-      <button class="btn small" type="button" data-tab="OURS">⚡ Our menu</button>
+      <button class="btn small" type="button" data-tab="OURS">⚡ Main menu</button>
       <button class="btn small" type="button" data-tab="TXN">🧾 Transactions</button>
     </div>
 
@@ -132,7 +132,7 @@
   }
   function loadShop(shop, first) {
     SHOP = shop; CART = shop === 'SENSES' ? CART0 : CART0 + '_' + shop;
-    $('menuTitle').textContent = shop === 'SENSES' ? 'New order · Senses' : 'New order · Our menu';
+    $('menuTitle').textContent = shop === 'SENSES' ? 'New order · Senses' : 'New order · Main menu';
     $('menu').innerHTML = '<p class="muted">Loading the menu…</p>'; items = []; byId = {}; cart = BH.store(CART) || {}; renderCart();
     BH.api('shop.menu', { session: S.session, shop: shop }).then(function (r) {
       if (SHOP !== shop) return;
