@@ -162,12 +162,24 @@
   function checklist(r, n) {
     var L = r.leaders || [], done = L.filter(function (l) { return l.rounds && l.rounds[n]; }), miss = L.filter(function (l) { return !(l.rounds && l.rounds[n]); });
     var pct = L.length ? Math.round(100 * done.length / L.length) : 0, all = L.length && !miss.length;
-    var h = '<p style="margin:6px 0 4px;font-weight:800;font-size:17px;color:' + (all ? 'var(--ok)' : 'var(--text)') + '">' + (all ? '🎉 ' : '') + 'Round ' + n + ': ' + done.length + ' / ' + L.length + ' game leaders gave points</p>';
+    var h = '<p style="margin:6px 0 4px;font-weight:800;font-size:17px;color:' + (all ? 'var(--ok)' : 'var(--text)') + '">' + (all ? '🎉 ' : '') + 'Round ' + n + ': ' + done.length + ' / ' + L.length + ' games have points</p><p class="muted" style="margin:0 0 6px;font-size:13px">Counts points added for the game by its leader or by an admin.</p>';
     h += '<div style="height:8px;border-radius:8px;background:var(--card2);overflow:hidden"><div style="height:100%;width:' + pct + '%;background:' + (all ? 'var(--ok)' : 'var(--accent,#ffcc00)') + '"></div></div>';
     h += '<ul class="hist chk" style="margin-top:10px">';
     h += miss.map(function (l) { return '<li class="no"><span><span class="tick" style="margin-right:6px">☐</span><b>' + BH.esc(l.game || l.id) + '</b> · ' + BH.esc(l.name) + ' <small class="muted">' + BH.esc(l.id) + '</small></span><span style="color:var(--err);font-weight:800">no points yet</span></li>'; }).join('');
     h += done.map(function (l) { var c = l.rounds[n]; return '<li class="yes"><span><span class="tick" style="margin-right:6px">☑</span><b>' + BH.esc(l.game || l.id) + '</b> · ' + BH.esc(l.name) + ' <small class="muted">' + BH.esc(l.id) + '</small><br><small class="muted">' + BH.esc((c.teams || []).join(', ')) + '</small></span><span class="plus">' + (c.points > 0 ? '+' : '') + c.points + ' pts<br><small class="muted" style="font-weight:400">' + c.n + ' entr' + (c.n === 1 ? 'y' : 'ies') + '</small></span></li>'; }).join('');
-    return h + (L.length ? '' : '<li class="muted">No active game leaders.</li>') + '</ul>';
+    h += (L.length ? '' : '<li class="muted">No active game leaders.</li>') + '</ul>';
+    return h + teamsNoPoints(r, n);
+  }
+  /* teams that got no points (net 0 or less) in round n */
+  function teamsNoPoints(r, n) {
+    var R = (r.rounds || []).slice().sort(function (a, b) { return a.round - b.round; }), i = -1;
+    R.forEach(function (x, k) { if (x.round === n) i = k; }); if (i < 0) return '';
+    var from = Date.parse(R[i].start), to = R[i + 1] ? Date.parse(R[i + 1].start) : Infinity, got = {};
+    (r.entries || []).forEach(function (e) { if (e.ms >= from && e.ms < to) got[e.teamId] = (got[e.teamId] || 0) + (Number(e.points) || 0); });
+    var T = (r.board || []), none = T.filter(function (t) { return !(got[t.id] > 0); }).sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+    var h = '<p style="margin:16px 0 4px;font-weight:800;font-size:17px;color:' + (none.length ? 'var(--err)' : 'var(--ok)') + '">' + (none.length ? '🚫 ' + none.length + ' / ' + T.length + ' teams got no points in round ' + n : '🎉 Every team got points in round ' + n) + '</p>';
+    if (!none.length) return h;
+    return h + '<ul class="hist" style="margin-top:6px">' + none.map(function (t) { return '<li><span><b style="color:var(--err)">' + BH.esc(t.name) + '</b> <small class="muted">' + BH.esc(t.camp || '') + '</small></span><span class="muted">' + (got[t.id] ? got[t.id] + ' pts' : '0 pts') + ' this round</span></li>'; }).join('') + '</ul>';
   }
   function chkLoad() {
     if (!S || document.visibilityState === 'hidden') return;
