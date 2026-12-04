@@ -43,8 +43,21 @@
       <p class="muted" style="margin:6px 0 10px"><span style="color:var(--ok)">✓ green</span> = gave points in that round · <b style="color:var(--err)">✗ red</b> = no points yet</p>
       <div class="tbl" id="grid"><p class="muted">Loading…</p></div>
     </div>
+    <div class="card" id="adjCard">
+      <h2>➕➖ Change a team's points</h2>
+      <label for="adjTeam">Team</label><select id="adjTeam"></select>
+      <div class="row"><div><label for="adjPts">Points (use − to take away)</label><input id="adjPts" type="number" inputmode="numeric" placeholder="e.g. 5 or -5"></div></div>
+      <label for="adjWhy">Reason</label><input id="adjWhy" placeholder="e.g. Treasure Hunt round 2 (leader forgot)" maxlength="80">
+      <button class="btn primary" id="adjBtn" type="button" style="margin-top:12px">Save points</button>
+      <div id="adjOut" class="hidden" style="margin-top:10px"></div>
+    </div>
     <div class="card hidden" id="otherCard"><h2>Points given by others (admins, organisers)</h2><div class="tbl" id="others"></div></div>
-    <div class="card"><div class="row" style="align-items:center"><h2 style="margin:0">🏆 Leaderboard</h2><a class="btn small" href="/barhoumatic/leaderboard/" style="flex:0 0 auto;text-decoration:none">Big screen →</a></div><ol class="hist" id="board" style="margin-top:10px"></ol></div>
+    <div class="card">
+      <h2>All points given (newest first)</h2>
+      <input id="entQ" placeholder="Filter: team, game, leader…" style="margin-bottom:8px">
+      <ul class="hist" id="entries"></ul>
+    </div>
+    <div class="card"><div class="row" style="align-items:center"><h2 style="margin:0">🏆 Leaderboard</h2><a class="btn small" href="/barhoumatic/leaderboard/?top=60" style="flex:0 0 auto;text-decoration:none">Big screen →</a></div><ol class="hist" id="board" style="margin-top:10px"></ol></div>
   </section>
   <footer>Updates by itself every 30 seconds.</footer>
 </main>
@@ -92,9 +105,51 @@
       BH.show('otherCard', o.length > 0);
       $('others').innerHTML = '<table><thead><tr><th>Who</th><th>Round</th><th>Entries</th><th>Points</th></tr></thead><tbody>' + o.map(function (x) {
         return '<tr><td><b>' + BH.esc(x.name) + '</b><small>' + BH.esc(x.id) + '</small></td><td>' + (x.round || 'before R1') + '</td><td>' + x.n + '<small>' + BH.esc(x.teams.join(', ')) + '</small></td><td>' + x.points + '</td></tr>'; }).join('') + '</tbody></table>';
+      var sel = $('adjTeam'), keep = sel.value;
+      sel.innerHTML = '<option value="">Choose a team…</option>' + (r.board || []).slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (t) { return '<option value="' + BH.esc(t.id) + '">' + BH.esc(t.name) + ' (' + t.score + ')</option>'; }).join('');
+      sel.value = keep;
+      lastEntries = r.entries || []; drawEntries();
       $('board').innerHTML = (r.board || []).map(function (t, i) { return '<li><span><b>' + (i + 1) + '.</b> ' + BH.esc(t.name) + ' <small class="muted">' + BH.esc(t.camp) + '</small></span><span class="plus">' + t.score + '</span></li>'; }).join('') || '<li class="muted">No teams.</li>';
     });
   }
+  /* ---- change / remove points ---- */
+  var lastEntries = [], pend = null;
+  function out(kind, html) { var b = $('adjOut'); BH.show(b, true); b.innerHTML = '<div class="msg ' + kind + '">' + html + '</div>'; }
+  $('adjBtn').addEventListener('click', function () {
+    var team = $('adjTeam').value, pts = Math.trunc(Number($('adjPts').value)), why = $('adjWhy').value.trim();
+    if (!team) return out('err', 'Choose a team.');
+    if (!pts) return out('err', 'Write the points (for example 5 or -5).');
+    if (why.length < 3) return out('err', 'Write a short reason.');
+    var nm = $('adjTeam').options[$('adjTeam').selectedIndex].text;
+    if (!pend || pend.key !== team + '|' + pts + '|' + why) { pend = { key: team + '|' + pts + '|' + why, rid: BH.rid() }; $('adjBtn').textContent = '✓ Confirm: ' + (pts > 0 ? '+' : '') + pts + ' for ' + nm; return out('warn', 'Press the button again to confirm.'); }
+    $('adjBtn').disabled = true;
+    BH.api('shop.adjust', { session: S.session, teamId: team, points: pts, reason: why, requestId: pend.rid }).then(function (r) {
+      $('adjBtn').disabled = false; $('adjBtn').textContent = 'Save points';
+      if (!r.ok) { if (r.code === 'SESSION_EXPIRED') return logout(); return out('err', '❌ ' + BH.esc(BH.fmtErr(r))); }
+      pend = null; $('adjPts').value = ''; $('adjWhy').value = '';
+      out('ok', '✓ ' + (r.points > 0 ? '+' : '') + r.points + ' for ' + BH.esc(r.team) + (r.teamScore != null ? ' · team now ' + r.teamScore : '')); load();
+    });
+  });
+  ['adjTeam', 'adjPts', 'adjWhy'].forEach(function (id) { $(id).addEventListener('input', function () { pend = null; $('adjBtn').textContent = 'Save points'; }); });
+  function drawEntries() {
+    var q = $('entQ').value.trim().toLowerCase();
+    $('entries').innerHTML = lastEntries.filter(function (e) { return !q || (e.team + ' ' + e.game + ' ' + e.by + ' ' + e.byId).toLowerCase().indexOf(q) >= 0; }).slice(0, 150).map(function (e) {
+      return '<li><span>' + BH.esc(e.time) + ' · <b>' + BH.esc(e.team) + '</b><br><small class="muted">' + BH.esc(e.game) + ' · by ' + BH.esc(e.by) + '</small></span>' +
+        '<span style="display:flex;gap:8px;align-items:center"><b class="' + (e.points < 0 ? 'minus' : 'plus') + '">' + (e.points > 0 ? '+' : '') + e.points + '</b>' +
+        '<button class="btn small" type="button" data-rm="' + BH.esc(e.sid) + '" style="flex:0 0 auto;width:auto;padding:6px 10px">Remove</button></span></li>';
+    }).join('') || '<li class="muted">No points given yet.</li>';
+  }
+  $('entQ').addEventListener('input', drawEntries);
+  $('entries').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rm]'); if (!b) return;
+    if (b.getAttribute('data-sure') !== '1') { b.setAttribute('data-sure', '1'); b.textContent = 'Sure? tap again'; b.style.background = 'var(--err)'; return; }
+    b.disabled = true; b.textContent = 'Removing…';
+    BH.api('shop.remove', { session: S.session, scoreId: b.getAttribute('data-rm') }).then(function (r) {
+      if (!r.ok) { if (r.code === 'SESSION_EXPIRED') return logout(); b.disabled = false; b.textContent = 'Remove'; return alert(BH.fmtErr(r)); }
+      load();
+    });
+  });
+
   var saved = BH.store(KEY); if (saved && saved.session) { S = saved; start(); }
 })();
 </script>
