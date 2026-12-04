@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0d12">
+<title>Leaderboard · Barhoumatic Event IV</title>
+<link rel="stylesheet" href="/barhoumatic/bh.css">
+<style>
+  main.board { max-width:1100px; }
+  .camps { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .camp { border-radius:18px; padding:18px 20px; background:var(--card); border:1px solid var(--line); }
+  .camp b { display:block; font-size:clamp(34px,6vw,64px); line-height:1.05; }
+  .camp.MaZoo { border-color:var(--red); } .camp.WiSoo { border-color:var(--blue); }
+  .camp .nm { font-size:clamp(15px,2vw,22px); color:var(--muted); font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
+  ol.lb { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+  ol.lb li { display:grid; grid-template-columns:clamp(44px,6vw,72px) 1fr auto; align-items:center; gap:14px; padding:clamp(10px,1.6vw,18px) clamp(14px,2vw,22px);
+    background:var(--card); border:1px solid var(--line); border-radius:16px; font-size:clamp(18px,2.6vw,32px); }
+  ol.lb li .pos { font-weight:900; color:var(--muted); text-align:center; }
+  ol.lb li .tm { font-weight:800; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  ol.lb li .tm small { display:block; font-size:.5em; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+  ol.lb li .pt { font-weight:900; font-size:1.25em; }
+  ol.lb li.p1 { border-color:#f5c542; } ol.lb li.p1 .pos { color:#f5c542; }
+  ol.lb li.p2 { border-color:#c0c7d1; } ol.lb li.p2 .pos { color:#c0c7d1; }
+  ol.lb li.p3 { border-color:#cd8b52; } ol.lb li.p3 .pos { color:#cd8b52; }
+  .MaZoo .tm small { color:var(--red); } .WiSoo .tm small { color:var(--blue); }
+  #upd { text-align:center; }
+</style>
+</head>
+<body>
+<main class="board">
+  <header class="top"><a href="/barhoumatic/">← Barhoumatic</a><span class="muted" id="upd"></span></header>
+  <div><h1 style="font-size:clamp(28px,5vw,54px)">🏆 Barhoumatic <span>Leaderboard</span></h1></div>
+  <div class="camps" id="camps"></div>
+  <ol class="lb" id="lb"><li class="muted" style="font-size:18px">Loading…</li></ol>
+  <footer class="muted" style="text-align:center">Updates by itself every 15 seconds.</footer>
+</main>
+<script src="/barhoumatic/bh.js"></script>
+<script>
+(function () {
+  var $ = BH.$, top = Math.max(3, Math.min(60, +((location.search.match(/[?&]top=(\d+)/) || [])[1] || 10)));
+  function draw(r) {
+    $('camps').innerHTML = (r.camps || []).map(function (c) {
+      return '<div class="camp ' + BH.esc(c.camp) + '"><span class="nm">' + BH.esc(c.camp) + '</span><b>' + c.score + '</b><span class="muted">points</span></div>'; }).join('');
+    var pos = 0, last = null;
+    $('lb').innerHTML = (r.teams || []).slice(0, top).map(function (t, i) {
+      if (t.score !== last) { pos = i + 1; last = t.score; }
+      return '<li class="p' + pos + ' ' + BH.esc(t.camp) + '"><span class="pos">' + pos + '</span><span class="tm">' + BH.esc(t.name) + '<small>' + BH.esc(t.camp) + '</small></span><span class="pt">' + t.score + '</span></li>';
+    }).join('') || '<li class="muted">No teams yet.</li>';
+    $('upd').textContent = 'Updated ' + new Date().toTimeString().slice(0, 5);
+  }
+  function load() { BH.api('shop.board', {}).then(function (r) { if (r.ok) draw(r); else $('upd').textContent = 'Connection problem, retrying…'; }); }
+  load(); setInterval(load, 15000);
+})();
+</script>
+</body>
+</html>
