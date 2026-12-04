@@ -341,7 +341,7 @@
   }
   function iosReadBack() {
     var r = BH.iosReadResult(); if (!r) return;
-    if (r.error) { $('nfcState').textContent = '⚠️ NFC Helper did not send the bracelet ID. Try 📶 Tap NFC again.'; return; }
+    if (r.error) { $('nfcState').textContent = '⚠️ NFC Helper did not send the bracelet ID. Try 📶 Tap NFC again. (It sent: ' + (r.raw || 'nothing') + ')'; return; }
     onScan({ codes: [r.code], via: 'NFC', serial: r.serial, raw: r.serial });
   }
 
