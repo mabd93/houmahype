@@ -177,13 +177,16 @@
     go('nfchelper://read?callback=' + back + '&params=true');   // params=true: NFC Helper also adds the tag data to the link back
   }
   function iosReadResult() {
-    var href = location.href;
-    if (!/[?&#](nfc=1|tagid=|serialnumber=|serial=|uid=)/.test(href)) return null;
-    var m = href.match(/(?:tagid|serialnumber|serial|uid|id)=([0-9A-Fa-f:\-]{6,})/);
-    var st = store('bh_iosread'); store('bh_iosread', null);
+    var href = location.href, st = store('bh_iosread'), fresh = !!(st && Date.now() - st.at < 300000), dec = href;
+    try { dec = decodeURIComponent(href); } catch (e) {}
+    if (!/[?&#](nfc=1|tagid=|serial|uid=|id=)/i.test(dec) && !(fresh && location.search.length > 1)) return null;
+    // NFC Helper may send the chip ID as tagid=, serialNumber=, uid=... (any case, with or without ":")
+    var m = dec.match(/(?:tagid|serial_?number|serial|uid|identifier|id)=([0-9A-Fa-f]{2}(?:[:\- ]?[0-9A-Fa-f]{2}){3,9})(?![0-9A-Fa-f])/i)
+         || dec.match(/([0-9A-Fa-f]{2}(?::[0-9A-Fa-f]{2}){3,9})/);
+    store('bh_iosread', null);
     history.replaceState(null, '', location.pathname);
-    if (!m) return { error: true };
-    return { serial: m[1], code: serialCode(m[1]), extra: st && Date.now() - st.at < 300000 ? st.extra : null };
+    if (!m) return { error: true, raw: dec.slice(Math.max(0, dec.indexOf('?'))).slice(0, 160) };
+    return { serial: m[1], code: serialCode(m[1]), extra: fresh ? st.extra : null };
   }
   w.BH = { cleanId: cleanId, iosRead: iosRead, iosReadResult: iosReadResult, cleanPin: cleanPin, go: go, $: $, esc: esc, show: show, rid: rid, store: store, api: api, normCode: normCode, serialCode: serialCode,
            hasNFC: hasNFC, isIOS: isIOS, TAP_URL: TAP_URL, NFC: NFC, QR: QR, fmtErr: fmtErr, API_URL: API_URL };
