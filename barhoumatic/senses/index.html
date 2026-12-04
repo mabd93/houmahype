@@ -273,7 +273,7 @@
   function iosReadBack() {
     var r = BH.iosReadResult(); if (!r) return;
     openPay();
-    if (r.error) { $('nfcState').textContent = '⚠️ NFC Helper did not send the bracelet ID. Try again.'; return; }
+    if (r.error) { $('nfcState').textContent = '⚠️ NFC Helper did not send the bracelet ID. Try again. (It sent: ' + (r.raw || 'nothing') + ')'; return; }
     onScan({ codes: [r.code], via: 'NFC' });
   }
 
