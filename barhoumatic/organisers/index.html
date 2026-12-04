@@ -48,6 +48,14 @@
     <!-- rounds -->
     <div class="card hidden" id="roundCard"></div>
 
+    <!-- admin: points checklist per round -->
+    <div class="card hidden" id="chkCard">
+      <div class="row" style="align-items:center"><h2 style="margin:0">✅ Points checklist</h2><button class="btn small" id="chkRef" type="button" style="flex:0 0 110px">↻ Refresh</button></div>
+      <div class="row" id="chkRounds" style="flex-wrap:wrap;gap:6px;margin:10px 0 4px"></div>
+      <div id="chk"><p class="muted">Loading…</p></div>
+      <a href="/barhoumatic/scores/" class="muted" style="display:block;margin-top:8px">Fix points (add / remove) in 📋 Score check →</a>
+    </div>
+
     <!-- scan -->
     <div class="card" id="scanCard">
       <div class="row">
@@ -115,7 +123,7 @@
   var $ = BH.$, KEY = 'bh_staff', S = null, B = null, cur = null, busy = false, last = null;
 
   /* ---------- login ---------- */
-  function logout() { clearInterval(rTimer); R = null; lastRound = null; BH.store(KEY, null); S = null; nfc.stop(); qr.stop(); BH.show('appBox', false); BH.show('logout', false); BH.show('loginBox', true); }
+  function logout() { clearInterval(rTimer); clearInterval(chkTimer); R = null; lastRound = null; BH.store(KEY, null); S = null; nfc.stop(); qr.stop(); BH.show('appBox', false); BH.show('logout', false); BH.show('loginBox', true); }
   $('aid').addEventListener('input', function () { this.value = this.value.toUpperCase(); });
   $('loginForm').addEventListener('submit', function (e) {
     e.preventDefault(); BH.show('loginMsg', false); $('loginBtn').disabled = true;
@@ -143,10 +151,42 @@
       roundStartPolling(r.me);
       BH.show('findCard', !!pm.manual);
       BH.show('priceCard', r.me.role === 'ADMIN'); BH.show('writeCard', r.me.role === 'ADMIN');
+      if (r.me.role === 'ADMIN') chkStart(); else { BH.show('chkCard', false); clearInterval(chkTimer); }
       var t = (location.search.match(/[?&]t=([^&]+)/) || [])[1];
       if (t) { history.replaceState(null, '', location.pathname); onScan({ codes: [BH.normCode(decodeURIComponent(t))], via: 'link' }); }
     });
   }
+
+  /* ---------- admin: points checklist (did every game leader give points this round?) ---------- */
+  var chkData = null, chkRound = null, chkTimer = null;
+  function checklist(r, n) {
+    var L = r.leaders || [], done = L.filter(function (l) { return l.rounds && l.rounds[n]; }), miss = L.filter(function (l) { return !(l.rounds && l.rounds[n]); });
+    var pct = L.length ? Math.round(100 * done.length / L.length) : 0, all = L.length && !miss.length;
+    var h = '<p style="margin:6px 0 4px;font-weight:800;font-size:17px;color:' + (all ? 'var(--ok)' : 'var(--text)') + '">' + (all ? '🎉 ' : '') + 'Round ' + n + ': ' + done.length + ' / ' + L.length + ' game leaders gave points</p>';
+    h += '<div style="height:8px;border-radius:8px;background:var(--card2);overflow:hidden"><div style="height:100%;width:' + pct + '%;background:' + (all ? 'var(--ok)' : 'var(--accent,#ffcc00)') + '"></div></div>';
+    h += '<ul class="hist chk" style="margin-top:10px">';
+    h += miss.map(function (l) { return '<li class="no"><span><span class="tick" style="margin-right:6px">☐</span><b>' + BH.esc(l.game || l.id) + '</b> · ' + BH.esc(l.name) + ' <small class="muted">' + BH.esc(l.id) + '</small></span><span style="color:var(--err);font-weight:800">no points yet</span></li>'; }).join('');
+    h += done.map(function (l) { var c = l.rounds[n]; return '<li class="yes"><span><span class="tick" style="margin-right:6px">☑</span><b>' + BH.esc(l.game || l.id) + '</b> · ' + BH.esc(l.name) + ' <small class="muted">' + BH.esc(l.id) + '</small><br><small class="muted">' + BH.esc((c.teams || []).join(', ')) + '</small></span><span class="plus">' + (c.points > 0 ? '+' : '') + c.points + ' pts<br><small class="muted" style="font-weight:400">' + c.n + ' entr' + (c.n === 1 ? 'y' : 'ies') + '</small></span></li>'; }).join('');
+    return h + (L.length ? '' : '<li class="muted">No active game leaders.</li>') + '</ul>';
+  }
+  function chkLoad() {
+    if (!S || document.visibilityState === 'hidden') return;
+    BH.api('shop.scores', { session: S.session }).then(function (r) {
+      if (!r.ok) { if (r.code === 'SESSION_EXPIRED') return logout(); $('chk').innerHTML = '<p class="msg err">' + BH.esc(BH.fmtErr(r)) + '</p>'; return; }
+      chkData = r; chkDraw();
+    });
+  }
+  function chkDraw() {
+    var r = chkData; if (!r) return;
+    var rounds = (r.rounds || []).map(function (x) { return x.round; });
+    if (!rounds.length) { $('chkRounds').innerHTML = ''; $('chk').innerHTML = '<p class="muted">No round has started yet.</p>'; return; }
+    if (chkRound === null || rounds.indexOf(chkRound) < 0) chkRound = rounds.indexOf(r.round) >= 0 ? r.round : rounds[rounds.length - 1];
+    $('chkRounds').innerHTML = rounds.map(function (n) { return '<button class="btn small' + (n === chkRound ? ' on' : '') + '" type="button" data-r="' + n + '" style="flex:0 0 auto;width:auto;padding:6px 12px' + (n === chkRound ? ';background:var(--accent,#ffcc00);color:#000' : '') + '">Round ' + n + (n === r.round && r.state === 'RUNNING' ? ' ▶' : '') + '</button>'; }).join('');
+    $('chk').innerHTML = checklist(r, chkRound);
+  }
+  function chkStart() { BH.show('chkCard', true); clearInterval(chkTimer); chkLoad(); chkTimer = setInterval(chkLoad, 30000); }
+  $('chkRounds').addEventListener('click', function (e) { var b = e.target.closest('[data-r]'); if (b) { chkRound = Number(b.getAttribute('data-r')); chkDraw(); } });
+  $('chkRef').addEventListener('click', chkLoad);
 
   /* ---------- rounds: admin starts, team leaders press finished ---------- */
   var R = null, rTimer = null, lastRound = null, rBusy = false, rConfirm = false;
