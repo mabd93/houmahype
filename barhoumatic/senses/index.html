@@ -74,6 +74,11 @@
         <button class="btn" id="backBtn" type="button">← Change order</button>
       </div>
       <p id="nfcState" class="muted" style="margin-top:8px"></p>
+      <div id="payFind" class="hidden" style="margin-top:10px">
+        <p class="muted" style="margin:0 0 6px">…or find the player by name or team:</p>
+        <div class="row"><input id="pfQ" placeholder="Name, player ID or team" autocomplete="off"><button class="btn small" id="pfBtn" type="button" style="flex:0 0 96px">Search</button></div>
+        <ul class="hist" id="pfList"></ul>
+      </div>
       <div id="out" class="hidden" style="margin-top:12px"></div>
     </div>
 
@@ -223,7 +228,30 @@
     BH.show('out', false); BH.show('payCard', true); BH.show('menuCard', false);
     $('payCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (BH.hasNFC && !nfc.running()) nfc.start();
+    BH.show('payFind', !!(S && S.me && S.me.perms && S.me.perms.manual)); $('pfList').innerHTML = ''; $('pfQ').value = '';
   }
+  /* sellers with "find by name" (Loqa, admins): pick the player without a bracelet */
+  function pfRun() {
+    var q = $('pfQ').value.trim(); if (q.length < 2) { $('pfList').innerHTML = '<li class="muted">Type at least 2 letters.</li>'; return; }
+    $('pfList').innerHTML = '<li class="muted">Searching…</li>';
+    BH.api('search', { session: S.session, q: q }).then(function (r) {
+      if (!r.ok) { if (r.code === 'SESSION_EXPIRED') return logout(); $('pfList').innerHTML = '<li class="msg err">' + BH.esc(BH.fmtErr(r)) + '</li>'; return; }
+      $('pfList').innerHTML = (r.results || []).map(function (x) {
+        return '<li data-id="' + BH.esc(x.id) + '" style="cursor:pointer"><span><b>' + BH.esc(x.name) + '</b><br><small class="muted">' + BH.esc(x.id) + ' · ' + BH.esc(x.team || '') + '</small></span><span class="btn small" style="flex:0 0 auto">Choose</span></li>';
+      }).join('') || '<li class="muted">Nobody found.</li>';
+    });
+  }
+  $('pfBtn').addEventListener('click', pfRun);
+  $('pfQ').addEventListener('keydown', function (e) { if (e.key === 'Enter') pfRun(); });
+  $('pfList').addEventListener('click', function (e) {
+    var li = e.target.closest('[data-id]'); if (!li || busy) return;
+    var id = li.getAttribute('data-id'); show('warn', 'Opening…');
+    BH.api('lookup', { session: S.session, participantId: id }).then(function (r) {
+      if (!r.ok) { if (r.code === 'SESSION_EXPIRED') return logout(); return show('err', '❌ ' + BH.esc(BH.fmtErr(r))); }
+      $('pfList').innerHTML = ''; $('pfQ').value = '';
+      confirmPay(r.participant, null);
+    });
+  });
   function closePay() { pending = null; BH.show('payCard', false); BH.show('menuCard', true); }
   $('payBtn').addEventListener('click', openPay);
   $('backBtn').addEventListener('click', closePay);
@@ -266,7 +294,7 @@
     tryNext();
   }
   function confirmPay(p, token) {
-    var x = total(); pending = { token: token, rid: BH.rid(), who: p };
+    var x = total(); pending = { token: token, pid: token ? null : p.id, rid: BH.rid(), who: p };
     var enough = p.balance >= x.t;
     show(enough ? 'ok' : 'err', '<b>' + BH.esc(p.name) + '</b> <span class="muted">' + BH.esc(p.id) + (p.team ? ' · ' + BH.esc(p.team) : '') + '</span><br>Has <b>' + p.balance + '</b> Barhams · order <b>' + x.t + '</b>' +
       (enough ? '' : '<br>Not enough Barhams.'),
@@ -276,7 +304,8 @@
   function sendPay() {
     if (!pending || busy) return; busy = true; $('okBtn').disabled = true;
     var list = Object.keys(cart).filter(function (k) { return cart[k] > 0; }).map(function (k) { return { id: k, qty: cart[k] }; });
-    BH.api('shop.buy', { session: S.session, shop: SHOP, token: pending.token, items: list, requestId: pending.rid }).then(function (r) {
+    var body = { session: S.session, shop: SHOP, items: list, requestId: pending.rid }; if (pending.token) body.token = pending.token; else body.participantId = pending.pid;
+    BH.api('shop.buy', body).then(function (r) {
       busy = false;
       if (!r.ok) {
         if (r.code === 'SESSION_EXPIRED') return logout();
