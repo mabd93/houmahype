@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0d12">
+<title>Score check · Barhoumatic Event IV</title>
+<link rel="stylesheet" href="/barhoumatic/bh.css">
+<style>
+  main.wide { max-width:1000px; }
+  .tbl { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { padding:8px 6px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th { color:var(--muted); font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:.04em; position:sticky; top:0; background:var(--card); }
+  td.ok { color:var(--ok); font-weight:700; } td.no { color:var(--err); font-weight:800; }
+  td small { display:block; color:var(--muted); font-weight:400; }
+  tr.miss td:first-child b { color:var(--err); }
+  .pill2 { display:inline-block; padding:3px 9px; border-radius:99px; font-size:13px; font-weight:700; background:var(--card2); }
+</style>
+</head>
+<body>
+<main class="wide">
+  <header class="top"><a href="/barhoumatic/">← Barhoumatic</a><button id="logout" class="hidden" type="button">Log out</button></header>
+
+  <section id="loginBox">
+    <h1>Score <span>check</span></h1>
+    <p class="sub">For Joudy and the admins.</p>
+    <form id="loginForm" class="card" autocomplete="on">
+      <label for="aid">Account ID</label>
+      <input id="aid" name="username" autocomplete="username" placeholder="J01" autocapitalize="characters" required>
+      <label for="pin">PIN</label>
+      <input id="pin" name="password" type="password" autocomplete="current-password" inputmode="numeric" required>
+      <p id="loginMsg" class="msg err hidden" style="margin-top:12px"></p>
+      <button class="btn primary" style="margin-top:14px" id="loginBtn">Log in</button>
+    </form>
+  </section>
+
+  <section id="appBox" class="hidden">
+    <div class="whoBox"><p class="sec" style="margin:0 0 2px">Score check 📋</p><h1 class="whoName" id="whoName">…</h1><p class="sub" id="state"></p></div>
+    <div class="card" style="margin-top:14px">
+      <div class="row" style="align-items:center"><h2 style="margin:0">Game leaders per round</h2><button class="btn small" id="refBtn" type="button" style="flex:0 0 110px">↻ Refresh</button></div>
+      <p class="muted" style="margin:6px 0 10px"><span style="color:var(--ok)">✓ green</span> = gave points in that round · <b style="color:var(--err)">✗ red</b> = no points yet</p>
+      <div class="tbl" id="grid"><p class="muted">Loading…</p></div>
+    </div>
+    <div class="card hidden" id="otherCard"><h2>Points given by others (admins, organisers)</h2><div class="tbl" id="others"></div></div>
+    <div class="card"><div class="row" style="align-items:center"><h2 style="margin:0">🏆 Leaderboard</h2><a class="btn small" href="/barhoumatic/leaderboard/" style="flex:0 0 auto;text-decoration:none">Big screen →</a></div><ol class="hist" id="board" style="margin-top:10px"></ol></div>
+  </section>
+  <footer>Updates by itself every 30 seconds.</footer>
+</main>
+<script src="/barhoumatic/bh.js"></script>
+<script>
+(function () {
+  var $ = BH.$, KEY = 'bh_scores', S = null, timer = null;
+  function logout() { BH.store(KEY, null); S = null; clearInterval(timer); BH.show('appBox', false); BH.show('logout', false); BH.show('loginBox', true); }
+  $('aid').addEventListener('input', function () { this.value = this.value.toUpperCase(); });
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault(); BH.show('loginMsg', false); $('loginBtn').disabled = true;
+    BH.api('login', { assistantId: BH.cleanId($('aid').value.trim()), pin: BH.cleanPin($('pin').value) }).then(function (r) {
+      $('loginBtn').disabled = false;
+      if (!r.ok) { $('loginMsg').textContent = BH.fmtErr(r); BH.show('loginMsg', true); return; }
+      if (!r.me || !(r.me.role === 'SCORER' || (r.me.perms && r.me.perms.admin))) { $('loginMsg').textContent = 'This page is only for Joudy and the admins.'; BH.show('loginMsg', true); return; }
+      $('pin').value = ''; S = { session: r.session, me: r.me }; BH.store(KEY, S); start();
+    });
+  });
+  $('logout').addEventListener('click', logout);
+  $('refBtn').addEventListener('click', load);
+  function start() {
+    BH.show('loginBox', false); BH.show('appBox', true); BH.show('logout', true);
+    $('whoName').textContent = S.me.name; load(); clearInterval(timer); timer = setInterval(load, 30000);
+  }
+  function hhmm(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toTimeString().slice(0, 5); }
+  function load() {
+    BH.api('shop.scores', { session: S.session }).then(function (r) {
+      if (!r.ok) { if (r.code === 'SESSION_EXPIRED' || r.code === 'NOT_AUTHORIZED') return logout(); $('grid').innerHTML = '<p class="msg err">' + BH.esc(BH.fmtErr(r)) + '</p>'; return; }
+      var rounds = (r.rounds || []).map(function (x) { return x.round; });
+      $('state').textContent = r.round ? 'Round ' + r.round + (r.state === 'RUNNING' ? ' is on' : '') + ' · checked ' + new Date().toTimeString().slice(0, 5) : 'No round started yet';
+      if (!rounds.length) { $('grid').innerHTML = '<p class="muted">No round has started yet. When the admin starts round 1, this table fills in.</p>'; }
+      else {
+        var h = '<table><thead><tr><th>Game · leader</th>' + rounds.map(function (n) { var s = (r.rounds.filter(function (x) { return x.round === n; })[0] || {}).start; return '<th>R' + n + '<small style="display:block;font-weight:400">' + hhmm(s) + '</small></th>'; }).join('') + '</tr></thead><tbody>';
+        h += (r.leaders || []).map(function (l) {
+          var miss = false, cells = rounds.map(function (n) {
+            var c = l.rounds[n];
+            if (c) return '<td class="ok">✓ ' + c.n + '<small>' + BH.esc(c.teams.join(', ')) + '</small></td>';
+            miss = true; return '<td class="no">✗</td>';
+          }).join('');
+          return '<tr class="' + (miss ? 'miss' : '') + '"><td><b>' + BH.esc(l.game) + '</b><small>' + BH.esc(l.id) + ' · ' + BH.esc(l.name) + '</small></td>' + cells + '</tr>';
+        }).join('');
+        $('grid').innerHTML = h + '</tbody></table>';
+      }
+      var o = r.others || [];
+      BH.show('otherCard', o.length > 0);
+      $('others').innerHTML = '<table><thead><tr><th>Who</th><th>Round</th><th>Entries</th><th>Points</th></tr></thead><tbody>' + o.map(function (x) {
+        return '<tr><td><b>' + BH.esc(x.name) + '</b><small>' + BH.esc(x.id) + '</small></td><td>' + (x.round || 'before R1') + '</td><td>' + x.n + '<small>' + BH.esc(x.teams.join(', ')) + '</small></td><td>' + x.points + '</td></tr>'; }).join('') + '</tbody></table>';
+      $('board').innerHTML = (r.board || []).map(function (t, i) { return '<li><span><b>' + (i + 1) + '.</b> ' + BH.esc(t.name) + ' <small class="muted">' + BH.esc(t.camp) + '</small></span><span class="plus">' + t.score + '</span></li>'; }).join('') || '<li class="muted">No teams.</li>';
+    });
+  }
+  var saved = BH.store(KEY); if (saved && saved.session) { S = saved; start(); }
+})();
+</script>
+</body>
+</html>
