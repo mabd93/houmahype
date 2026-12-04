@@ -24,6 +24,10 @@
       <p id="loginMsg" class="msg err hidden" style="margin-top:12px"></p>
       <button class="btn primary" style="margin-top:14px" id="loginBtn">Log in</button>
     </form>
+    <div class="card" style="margin-top:12px">
+      <button class="btn blue" id="bandBtn" type="button">📶 Sign in with my bracelet</button>
+      <p class="muted" id="bandMsg" style="margin-top:8px">No password needed: tap your bracelet on the phone.</p>
+    </div>
   </section>
 
   <!-- my screen -->
@@ -119,7 +123,7 @@
       return '<li><span>' + BH.esc(tm) + ' · ' + BH.esc(h.item) + '</span><span class="' + (h.amount < 0 ? 'minus' : 'plus') + '">' + (h.amount > 0 ? '+' : '') + h.amount + '</span></li>';
     }).join('') : '<li><span class="muted">Nothing yet</span><span></span></li>';
     $('histP').innerHTML = (me.pointsHistory || []).length ? me.pointsHistory.map(function (h) {
-      return '<li><span>' + BH.esc(h.time) + ' · ' + BH.esc(String(h.game).replace(/^Points: /, '')) + '</span><span class="plus">+' + h.points + '</span></li>';
+      return '<li><span>' + BH.esc(h.time) + ' · ' + BH.esc(String(h.game).replace(/^Points: /, '')) + '</span><span class="' + (h.points < 0 ? 'minus' : 'plus') + '">' + (h.points < 0 ? '' : '+') + h.points + '</span></li>';
     }).join('') : '<li><span class="muted">No points yet</span><span></span></li>';
     $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     BH.show('loginBox', false); BH.show('meBox', true); BH.show('logout', true);
@@ -156,7 +160,32 @@
   $('logout').addEventListener('click', logout);
   $('pid').addEventListener('input', function () { this.value = this.value.toUpperCase(); });
 
-  if (BH.store(KEY)) { refresh(); timer = setInterval(refresh, 30000); }
+  /* ---- sign in by tapping the bracelet (Android: Web NFC · iPhone: NFC Helper app) ---- */
+  var nfc = null, busyBand = false;
+  function bandLogin(codes) {
+    if (busyBand) return; busyBand = true; $('bandMsg').textContent = 'Checking your bracelet…';
+    BH.api('player.band', { codes: codes }).then(function (r) {
+      busyBand = false;
+      if (!r.ok) { $('bandMsg').textContent = '❌ ' + BH.fmtErr(r); return; }
+      if (nfc) nfc.stop();
+      BH.store(KEY, { session: r.session, id: r.me.id }); $('bandMsg').textContent = '';
+      render(r.me); clearInterval(timer); timer = setInterval(refresh, 30000);
+    });
+  }
+  if (BH.hasNFC) nfc = new BH.NFC(function (s) { bandLogin(s.codes); }, function (st, err) {
+    var t = { listening: '📶 Hold your bracelet to the back of the phone…', denied: 'NFC is blocked for this site. In Chrome tap the icon next to the address → Permissions → NFC → Allow, then reload.',
+      unsupported: 'This phone cannot read NFC here.', error: 'NFC error: ' + (err && err.message || 'is NFC on?'), readerror: 'Could not read the bracelet, hold it still.' }[st];
+    if (t) $('bandMsg').textContent = t;
+  });
+  $('bandBtn').addEventListener('click', function () {
+    if (BH.hasNFC && nfc) { nfc.start(); return; }
+    if (BH.isIOS) { BH.iosRead({ plogin: 1 }); return; }
+    $('bandMsg').textContent = 'This browser cannot read NFC. Use Chrome on Android, or an iPhone with the free NFC Helper app, or log in with your ID and password.';
+  });
+  if (BH.isIOS && !BH.hasNFC) $('bandMsg').textContent = 'iPhone: you need the free “NFC Helper” app. Press the button, tap Open, hold the bracelet at the top of the iPhone.';
+  var st0 = BH.store('bh_iosread'), lr = st0 && st0.extra && st0.extra.plogin ? BH.iosReadResult() : null;
+  if (lr) { if (lr.error) $('bandMsg').textContent = '⚠️ NFC Helper came back without the bracelet ID. It sent: ' + lr.raw; else bandLogin([lr.code]); }
+  else if (BH.store(KEY)) { refresh(); timer = setInterval(refresh, 30000); }
 })();
 </script>
 </body>
