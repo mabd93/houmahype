@@ -34,8 +34,13 @@
 
 
     <!-- admin: price lists -->
+    <div class="card hidden" id="writeCard">
+      <h2 style="margin:0 0 4px">✍️ Write bracelets</h2>
+      <p class="muted" style="margin:0 0 10px">Admins only. Link each bracelet to its player or organiser.</p>
+      <a class="btn primary" href="/barhoumatic/write/" style="display:block;text-align:center;text-decoration:none">Open Write →</a>
+    </div>
     <div class="card hidden" id="priceCard">
-      <div class="row" style="align-items:center"><h2 style="margin:0">💰 Price lists</h2><button class="btn small" type="button" id="plOurs" style="flex:0 0 auto">Our menu</button><button class="btn small" type="button" id="plSenses" style="flex:0 0 auto">Senses</button></div>
+      <div class="row" style="align-items:center"><h2 style="margin:0">💰 Price lists</h2><button class="btn small" type="button" id="plOurs" style="flex:0 0 auto">Main menu</button><button class="btn small" type="button" id="plSenses" style="flex:0 0 auto">Senses</button></div>
       <div id="plBody" class="hidden" style="margin-top:10px"></div>
     </div>
 
@@ -128,7 +133,7 @@
       buildButtons();
       nfc.autoStart();
       roundStartPolling(r.me);
-      BH.show('priceCard', r.me.role === 'ADMIN');
+      BH.show('priceCard', r.me.role === 'ADMIN'); BH.show('writeCard', r.me.role === 'ADMIN');
       var t = (location.search.match(/[?&]t=([^&]+)/) || [])[1];
       if (t) { history.replaceState(null, '', location.pathname); onScan({ codes: [BH.normCode(decodeURIComponent(t))], via: 'link' }); }
     });
@@ -206,11 +211,18 @@
     BH.show('ptsOther', me.role === 'ADMIN');
     $('prodBtns').innerHTML = products.map(function (p, i) {
       return '<button class="btn red small" type="button" data-p="' + i + '">' + BH.esc(p.name) + (p.type === 'FIXED' ? ' · ' + p.price : ' · amount') + '</button>'; }).join('') || '<p class="muted">No price list for you yet.</p>';
-    $('gameBtns').innerHTML = games.map(function (g, i) {
-      var mx = g.max || g.points, b = '';
-      for (var n = 0; n <= mx; n++) b += '<button class="btn go small" type="button" data-g="' + i + '" data-n="' + n + '" style="padding:10px 0">' + n + '</button>';
-      return '<div style="grid-column:1/-1"><p class="sec" style="margin:6px 0">' + BH.esc(g.name) + ' · team score 0–' + mx + '</p><div style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px">' + b + '</div></div>'; }).join('') ||
-      (me.role === 'ADMIN' ? '' : '<p class="muted">No game is set for you. Ask the admin.</p>');
+    if (!games.length) { $('gameBtns').innerHTML = me.role === 'ADMIN' ? '' : '<p class="muted">No game is set for you. Ask the admin.</p>'; return; }
+    var gi = Math.min(+(BH.store('bh_org_game') || 0) || 0, games.length - 1);
+    $('gameBtns').innerHTML = (games.length > 1 ? '<div style="grid-column:1/-1"><label for="gameSel" style="margin-top:0">Game</label><select id="gameSel">' +
+      games.map(function (g, i) { return '<option value="' + i + '"' + (i === gi ? ' selected' : '') + '>' + BH.esc(g.name) + '</option>'; }).join('') + '</select></div>' : '') +
+      '<div id="gameGrid" style="grid-column:1/-1"></div>';
+    drawGame(gi);
+    if ($('gameSel')) $('gameSel').addEventListener('change', function () { BH.store('bh_org_game', +this.value); drawGame(+this.value); });
+  }
+  function drawGame(i) {
+    var g = games[i], mx = g.max || g.points, b = '';
+    for (var n = 0; n <= mx; n++) b += '<button class="btn go small" type="button" data-g="' + i + '" data-n="' + n + '" style="padding:10px 0">' + n + '</button>';
+    $('gameGrid').innerHTML = '<p class="sec" style="margin:6px 0">' + BH.esc(g.name) + ' · team score 0–' + mx + '</p><div style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px">' + b + '</div>';
   }
   var varProd = null;
   $('prodBtns').addEventListener('click', function (e) {
