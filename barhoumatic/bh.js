@@ -43,7 +43,8 @@
   function serialCode(sn) { sn = String(sn || '').replace(/^NFC-/i, ''); var h = sn.replace(/[^0-9a-f]/gi, '').toUpperCase(); return h ? 'NFC-' + h : ''; }
 
   var hasNFC = ('NDEFReader' in w) && w.isSecureContext;
-  var TAP_URL = 'https://houmahype.com/barhoumatic/?t=';   // what Write puts on the chip: a tap opens the player
+  var SITE = /^https:\/\/(houmahype\.com|houmahype-bb4f9\.(web\.app|firebaseapp\.com))$/.test(location.origin) ? location.origin : 'https://houmahype.com';
+  var TAP_URL = SITE + '/barhoumatic/?t=';   // what Write puts on the chip: a tap opens the player
   var isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
   /* ---------- NFC (Android Chrome): continuous listening until stop() ---------- */
