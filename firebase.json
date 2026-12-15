@@ -16,6 +16,15 @@
     ],
     "headers": [
       {
+        "source": "/social/**",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex"
+          }
+        ]
+      },
+      {
         "source": "**/*.@(html|js|json)",
         "headers": [
           {
