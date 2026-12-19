@@ -181,11 +181,21 @@ h2{font-size:clamp(28px,5.2vw,46px)}
 .icard{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(21,7,9,.7)}.icard b{display:block;color:var(--gold);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}.icard span{color:var(--mut);font-size:14px}
 @media(max-width:820px){.idea{grid-template-columns:1fr 1fr}}
 /*STAGE-CSS-END*/
+/*CITADEL-CSS-START*/
+#citadel{background:radial-gradient(70% 60% at 85% 10%,rgba(232,60,120,.18),transparent),rgba(11,11,11,.94);border-top:5px solid #e83c78}
+.sgs{display:flex;gap:10px;margin:14px 0 18px;font-size:30px;color:#e83c78;font-weight:800}
+.sgs span{display:inline-grid;place-items:center;width:46px;height:46px;border:3px solid #e83c78;border-radius:50%}.sgs span:nth-child(2){border-radius:0;border:0;width:0;height:0;border-left:26px solid transparent;border-right:26px solid transparent;border-bottom:44px solid #e83c78}.sgs span:nth-child(3){border-radius:4px}
+.cqr{background:#fff;border-radius:18px;padding:14px;text-align:center;box-shadow:0 0 0 3px var(--gold),0 14px 40px rgba(232,60,120,.35);max-width:300px;margin:0 auto}
+.cqr img{width:100%;height:auto;display:block}.cqr small{display:block;color:#111;font-weight:700;margin-top:6px;font-size:13px}
+.price{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 20px}.price div{border:1px solid var(--gold);border-radius:14px;padding:12px 14px;background:rgba(21,7,9,.7)}.price b{display:block;font-size:24px;color:var(--gold);font-style:italic}.price span{color:var(--mut);font-size:13px}
+.pay{color:var(--mut);font-size:15px;margin:0 0 22px}.pay a{color:var(--gold);text-decoration:underline}.pay b{color:#fff}
+/*CITADEL-CSS-END*/
+
 </style>
 </head>
 <body>
 <nav><div class="wrap"><a class="logo" href="#top" aria-label="HoumaHype"><span class="lg"><img src="brand/houmahype-logo.png" alt="HoumaHype"></span></a>
-<div class="links"><a href="#event">Latest event</a><a href="#portfolio">Portfolio</a><a href="#schools">For schools</a><a href="#loop">The Loop</a><a href="#tech">Roadmap</a></div>
+<div class="links"><a href="#citadel">Squid Game Citadel</a><a href="#event">Latest event</a><a href="#portfolio">Portfolio</a><a href="#schools">For schools</a><a href="#loop">The Loop</a><a href="#tech">Roadmap</a></div>
 <div class="navbtns"><button class="btn alt" type="button" id="signbtn" aria-haspopup="dialog" style="padding:8px 16px;font-size:14px">Sign in</button><a class="btn" href="#book" style="padding:8px 16px;font-size:14px">Book a visit</a></div></div></nav>
 
 <header class="hero" id="top"><div class="wrap herogrid">
@@ -410,6 +420,22 @@ h2{font-size:clamp(28px,5.2vw,46px)}
 </div>
 </div></section>
 <!--STAGE-END-->
+
+<!--CITADEL-START-->
+<section id="citadel"><div class="wrap split">
+<div>
+<div class="eyebrow">Registration open</div>
+<h2>Squid Game Citadel</h2>
+<div class="sgs" aria-hidden="true"><span></span><span></span><span></span></div>
+<p class="sub">A Squid Game themed team game day by HoumaHype, with Citadel International School. March 2027, exact date to be announced. Teams of 5, and every player registers on their own.</p>
+<div class="price"><div><b>1,500 EGP</b><span>per player</span></div><div><b>2,000 EGP</b><span>player with a parent coming</span></div></div>
+<p class="sub" style="margin-top:-8px">Your ticket includes food, 50 Barhams and the event shirt.</p>
+<p class="pay">Pay by <b>InstaPay</b> using <a href="https://ipn.eg/S/marriammahmedd/instapay/8n2jLI" target="_blank" rel="noopener">this payment link</a>, or by <b>Telda</b> to <b>@marriiammahmedd</b>. Upload the payment screenshot and a photo of yourself (white background preferred) in the form. Questions? Call <a href="tel:+201043377178">0104 3377178</a>.</p>
+<p style="margin:0 0 8px"><a class="btn big" href="https://docs.google.com/forms/d/e/1FAIpQLSf2sWIBZL12in2cOAxYSW_xKnOvS57_NpPmn08n8xM7cUYDJg/viewform" target="_blank" rel="noopener">Register now</a></p>
+</div>
+<div><div class="cqr"><a href="https://docs.google.com/forms/d/e/1FAIpQLSf2sWIBZL12in2cOAxYSW_xKnOvS57_NpPmn08n8xM7cUYDJg/viewform" target="_blank" rel="noopener"><img src="brand/citadel-registration-qr.png" alt="QR code that opens the Squid Game Citadel registration form" loading="lazy"></a></div></div>
+</div></section>
+<!--CITADEL-END-->
 
 <section id="event" style="background:var(--panel)"><div class="wrap">
 <div class="eyebrow">Next event</div>
