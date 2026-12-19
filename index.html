@@ -181,12 +181,25 @@ h2{font-size:clamp(28px,5.2vw,46px)}
 .icard{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(21,7,9,.7)}.icard b{display:block;color:var(--gold);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}.icard span{color:var(--mut);font-size:14px}
 @media(max-width:820px){.idea{grid-template-columns:1fr 1fr}}
 /*STAGE-CSS-END*/
+/*CITADEL-CSS-START*/
+#citadel{background:radial-gradient(70% 60% at 85% 10%,rgba(232,60,120,.18),transparent),rgba(11,11,11,.94);border-top:5px solid #e83c78}
+.sgs{display:flex;gap:10px;margin:14px 0 18px;font-size:30px;color:#e83c78;font-weight:800}
+.sgs span{display:inline-grid;place-items:center;width:46px;height:46px;border:3px solid #e83c78;border-radius:50%}.sgs span:nth-child(2){border-radius:0;border:0;width:0;height:0;border-left:26px solid transparent;border-right:26px solid transparent;border-bottom:44px solid #e83c78}.sgs span:nth-child(3){border-radius:4px}
+.cqr{background:#fff;border-radius:18px;padding:14px;text-align:center;box-shadow:0 0 0 3px var(--gold),0 14px 40px rgba(232,60,120,.35);max-width:300px;margin:0 auto}
+.cqr img{width:100%;height:auto;display:block}.cqr small{display:block;color:#111;font-weight:700;margin-top:6px;font-size:13px}
+.price{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 20px}.price div{border:1px solid var(--gold);border-radius:14px;padding:12px 14px;background:rgba(21,7,9,.7)}.price b{display:block;font-size:24px;color:var(--gold);font-style:italic}.price span{color:var(--mut);font-size:13px}
+.pay{color:var(--mut);font-size:15px;margin:0 0 22px}.pay a{color:var(--gold);text-decoration:underline}.pay b{color:#fff}
+.btn.reg{background:linear-gradient(135deg,#f0c040,var(--gold));color:#0B0B0B;border:1px solid #fff}
+.sopt small{display:block;font-size:12px;color:var(--gold);margin-top:6px;letter-spacing:.06em;text-transform:uppercase}
+@media(max-width:520px){.navbtns .navbook{display:none}}
+/*CITADEL-CSS-END*/
+
 </style>
 </head>
 <body>
 <nav><div class="wrap"><a class="logo" href="#top" aria-label="HoumaHype"><span class="lg"><img src="brand/houmahype-logo.png" alt="HoumaHype"></span></a>
 <div class="links"><a href="#event">Latest event</a><a href="#portfolio">Portfolio</a><a href="#schools">For schools</a><a href="#loop">The Loop</a><a href="#tech">Roadmap</a></div>
-<div class="navbtns"><button class="btn alt" type="button" id="signbtn" aria-haspopup="dialog" style="padding:8px 16px;font-size:14px">Sign in</button><a class="btn" href="#book" style="padding:8px 16px;font-size:14px">Book a visit</a></div></div></nav>
+<div class="navbtns"><button class="btn reg" type="button" id="regbtn" aria-haspopup="dialog" style="padding:8px 16px;font-size:14px">Register</button><button class="btn alt" type="button" id="signbtn" aria-haspopup="dialog" style="padding:8px 16px;font-size:14px">Sign in</button><a class="btn navbook" href="#book" style="padding:8px 16px;font-size:14px">Book a visit</a></div></div></nav>
 
 <header class="hero" id="top"><div class="wrap herogrid">
 <div class="heroL">
@@ -194,7 +207,7 @@ h2{font-size:clamp(28px,5.2vw,46px)}
 <div class="eyebrow">Barhoumatic Event IV · 4 Dec 2026 · Cairo</div>
 <h1 class="hh">PLAY HARD.<br><span class="tr">THINK</span> <span class="tb">HARDER.</span></h1>
 <p class="lead">Student game days with NFC wristbands, live leaderboards and team battles. Where movement meets mastery.</p>
-<div class="cta"><a class="btn big" href="#book">Request a game day</a><a class="btn alt" href="#portfolio">Watch our events</a></div>
+<div class="cta"><button class="btn big reg" type="button" data-reg aria-haspopup="dialog">Register for an event</button><a class="btn alt" href="#book">Request a game day</a><a class="btn alt" href="#portfolio">Watch our events</a></div>
 <div class="stats">
 <div class="stat"><b data-count="7">7</b><span>events since 2023</span></div>
 <div class="stat"><b>Up to 300</b><span>participants per event</span></div>
@@ -411,6 +424,22 @@ h2{font-size:clamp(28px,5.2vw,46px)}
 </div></section>
 <!--STAGE-END-->
 
+<!--CITADEL-START-->
+<section id="citadel"><div class="wrap split">
+<div>
+<div class="eyebrow">Registration open</div>
+<h2>Squid Game Citadel</h2>
+<div class="sgs" aria-hidden="true"><span></span><span></span><span></span></div>
+<p class="sub">A Squid Game themed team game day by HoumaHype, with Citadel International School. March 2027, exact date to be announced. Teams of 5, and every player registers on their own.</p>
+<div class="price"><div><b>1,500 EGP</b><span>per player</span></div><div><b>2,000 EGP</b><span>player with a parent coming</span></div></div>
+<p class="sub" style="margin-top:-8px">Your ticket includes food, 50 Barhams and the event shirt.</p>
+<p class="pay">Pay by <b>InstaPay</b> using <a href="https://ipn.eg/S/marriammahmedd/instapay/8n2jLI" target="_blank" rel="noopener">this payment link</a>, or by <b>Telda</b> to <b>@marriiammahmedd</b>. Upload the payment screenshot and a photo of yourself (white background preferred) in the form. Questions? Call <a href="tel:+201043377178">0104 3377178</a>.</p>
+<p style="margin:0 0 8px"><a class="btn big" href="https://docs.google.com/forms/d/e/1FAIpQLSf2sWIBZL12in2cOAxYSW_xKnOvS57_NpPmn08n8xM7cUYDJg/viewform" target="_blank" rel="noopener">Register now</a></p>
+</div>
+<div><div class="cqr"><a href="https://docs.google.com/forms/d/e/1FAIpQLSf2sWIBZL12in2cOAxYSW_xKnOvS57_NpPmn08n8xM7cUYDJg/viewform" target="_blank" rel="noopener"><img src="brand/citadel-registration-qr.png" alt="QR code that opens the Squid Game Citadel registration form" loading="lazy"></a></div></div>
+</div></section>
+<!--CITADEL-END-->
+
 <section id="event" style="background:var(--panel)"><div class="wrap">
 <div class="eyebrow">Next event</div>
 <h2>Barhoumatic Event 4</h2>
@@ -626,6 +655,17 @@ document.querySelectorAll('[data-count]').forEach(function(e){var t=+e.dataset.c
 </script>
 <div class="smodal" id="sm" role="dialog" aria-modal="true" aria-labelledby="smt" onclick="if(event.target===this)closeS()"><div class="sbox"><button class="sx" type="button" aria-label="Close" onclick="closeS()">&times;</button><h3 id="smt">Sign in</h3><p>Choose how you are joining the event.</p><a class="sopt" href="/barhoumatic/participants/"><b>Participant</b><span>Player ID (e.g. M001) + 6-digit PIN: see your Barhams, team points and your station now / next.</span></a><a class="sopt" href="/barhoumatic/organisers/"><b>Organiser / staff</b><span>Staff ID (A01, G01, T01, O01) + 6-digit PIN: scan bracelets, add points, finish rounds.</span></a><a class="sopt" href="/barhoumatic/"><b>Barhoumatic Event IV</b><span>All Barhoumatic pages: participants, organisers and admin (write bracelets).</span></a></div></div>
 <div class="vmodal" id="vm" onclick="if(event.target===this)closeV()"><div class="vbox"><video id="vv" controls playsinline preload="none" style="display:none;max-height:80vh;max-width:100%;margin:0 auto;border-radius:12px;background:#000"></video><iframe id="vf" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe><div class="vbar"><span style="display:flex;gap:8px;align-items:center"><button class="btn2" id="vp" style="flex:none;padding:8px 14px;display:none" onclick="stepV(-1)">&larr;</button><span id="vn" style="color:var(--mut);font-size:13px"></span><button class="btn2" id="vx" style="flex:none;padding:8px 14px;display:none" onclick="stepV(1)">&rarr;</button></span><a id="vo" target="_blank" rel="noopener">Open in a new tab</a><button class="btn2" style="flex:none;padding:8px 16px" onclick="closeV()">Close</button></div></div></div>
+<div class="smodal" id="rm" role="dialog" aria-modal="true" aria-labelledby="rmt" onclick="if(event.target===this)closeR()"><div class="sbox"><button class="sx" type="button" aria-label="Close" onclick="closeR()">&times;</button><h3 id="rmt">Register</h3><p>Choose the event you want to join.</p><a class="sopt" href="https://docs.google.com/forms/d/e/1FAIpQLSf2sWIBZL12in2cOAxYSW_xKnOvS57_NpPmn08n8xM7cUYDJg/viewform" target="_blank" rel="noopener"><b>Squid Game Citadel</b><span>With Citadel International School · March 2027 · Teams of 5 · 1,500 EGP (2,000 EGP with a parent)</span><small>Open the registration form &rarr;</small></a></div></div>
+<script>
+(function(){var m=document.getElementById('rm'),last=null;
+window.openR=function(){last=document.activeElement;m.classList.add('on');var f=m.querySelector('.sopt');if(f)f.focus()};
+window.closeR=function(){m.classList.remove('on');if(location.hash==='#register')history.replaceState(null,'',location.pathname+location.search);if(last&&last.focus)last.focus()};
+document.getElementById('regbtn').addEventListener('click',openR);
+Array.prototype.forEach.call(document.querySelectorAll('[data-reg]'),function(b){b.addEventListener('click',openR)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.classList.contains('on'))closeR()});
+function chk(){if(location.hash==='#register')openR()}window.addEventListener('hashchange',chk);chk();
+})();
+</script>
 <a class="sticky" href="#book">Request a game day &rarr;</a>
 <script>
 (function(){var m=document.getElementById('sm'),b=document.getElementById('signbtn'),last=null;
