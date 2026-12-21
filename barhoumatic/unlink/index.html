@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0d12">
+<title>Unlink bracelets · Barhoumatic</title>
+<link rel="stylesheet" href="/barhoumatic/bh.css">
+<style>
+  .bar { height:8px; border-radius:8px; background:var(--card2); overflow:hidden; margin-top:12px; }
+  .bar div { height:100%; width:0; background:var(--ok); transition:width .3s; }
+  .item { display:flex; gap:10px; align-items:center; padding:10px 12px; border-bottom:1px solid var(--line); font-size:15px; }
+  .item .id { font-weight:700; width:52px; flex:none; }
+  .item .nm { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .item .btn { flex:none; width:auto; }
+  .tabs .btn[aria-pressed=true] { background:var(--text); color:var(--bg); border-color:var(--text); }
+</style>
+</head>
+<body>
+<main>
+  <header class="top"><a href="/barhoumatic/organisers/">← Organisers</a><button id="logout" class="hidden" type="button">Log out</button></header>
+
+  <section id="loginBox">
+    <h1>Unlink <span>bracelets</span></h1>
+    <p class="sub">Admin accounts only. Scan each returned bracelet, then confirm.</p>
+    <form id="loginForm" class="card" autocomplete="on">
+      <label for="aid">Admin ID</label>
+      <input id="aid" name="username" autocomplete="username" placeholder="A00" autocapitalize="characters" required>
+      <label for="pin">PIN</label>
+      <input id="pin" name="password" type="password" autocomplete="current-password" inputmode="numeric" required>
+      <p id="loginMsg" class="msg err hidden" style="margin-top:12px"></p>
+      <button class="btn primary" style="margin-top:14px" id="loginBtn">Log in</button>
+    </form>
+  </section>
+
+  <section id="appBox" class="hidden" style="display:flex;flex-direction:column;gap:14px">
+    <div><h1>Unlink <span>bracelets</span></h1><p class="sub" id="who"></p></div>
+
+    <div class="card">
+      <div class="grid2">
+        <div class="stat"><span class="muted">Unlinked</span><b id="nDone" class="plus">–</b></div>
+        <div class="stat"><span class="muted">Missing</span><b id="nMiss" class="minus">–</b></div>
+      </div>
+      <div class="bar"><div id="bar"></div></div>
+      <button class="btn blue" id="nfcBtn" type="button" style="margin-top:14px">📶 Start scanning</button>
+      <p id="nfcState" class="muted" style="margin-top:8px">Scan a bracelet to see its name, then press Confirm to unlink it.</p>
+      <div id="result" class="hidden" style="margin-top:12px" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <div class="row tabs">
+        <button class="btn small" id="tabMiss" type="button" aria-pressed="true">Missing</button>
+        <button class="btn small" id="tabDone" type="button" aria-pressed="false">Unlinked</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <select id="kind" aria-label="Who to show"><option value="">Everyone</option><option value="P">Participants</option><option value="S">Organisers</option></select>
+        <input id="search" aria-label="Search" placeholder="Name, ID or team">
+      </div>
+      <div class="list" id="list" style="margin-top:10px"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn small" id="refBtn" type="button">↻ Refresh</button>
+        <button class="btn small" id="csvBtn" type="button">⬇ Download list</button>
+      </div>
+      <p class="muted" id="stamp" style="margin-top:8px"></p>
+    </div>
+  </section>
+
+  <footer>Unlinking keeps the name, team, Barhams and points. Missing means the bracelet is still linked.</footer>
+</main>
+<script src="/barhoumatic/bh.js"></script>
+<script>
+(function () {
+  var $ = BH.$, KEY = 'bh_staff', S = null, people = [], loaded = false, tab = 'MISS', busy = false, loading = false, seq = 0, timer = null, waiting = null;
+
+  /* ---------- login (same admin accounts as the Write page) ---------- */
+  function isAdmin(me) { return !!(me && me.perms && me.perms.admin); }
+  function logout() {
+    BH.store(KEY, null); S = null; people = []; loaded = false; waiting = null; clearInterval(timer); nfc.stop();
+    BH.show('result', false); BH.show('appBox', false); BH.show('logout', false); BH.show('loginBox', true);
+  }
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault(); BH.show('loginMsg', false); $('loginBtn').disabled = true;
+    BH.api('login', { assistantId: BH.cleanId($('aid').value), pin: BH.cleanPin($('pin').value) }).then(function (r) {
+      $('loginBtn').disabled = false;
+      if (!r.ok || !isAdmin(r.me)) { $('loginMsg').textContent = r.ok ? 'Only admin accounts can unlink bracelets.' : BH.fmtErr(r); BH.show('loginMsg', true); return; }
+      $('pin').value = ''; S = { session: r.session, me: r.me }; BH.store(KEY, S); start();
+    });
+  });
+  $('logout').addEventListener('click', logout);
+
+  /* ---------- lists: linked = missing, not linked = done ---------- */
+  function linked(p) { return p.bracelet === 'VERIFIED'; }
+  function isStaff(p) { return p.kind === 'STAFF'; }
+  function byId(id) { return people.filter(function (p) { return p.id === id; })[0]; }
+  function load() {
+    if (!S || loading) return Promise.resolve();
+    loading = true; var at = seq;
+    return BH.api('admin.participants', { session: S.session, includeStaff: true }).then(function (r) {
+      loading = false; if (!S) return;
+      if (!r.ok) {
+        if (r.code === 'SESSION_EXPIRED' || r.code === 'NOT_AUTHORIZED') return logout();
+        $('stamp').textContent = '⚠️ List not updated: ' + BH.fmtErr(r); return;
+      }
+      if (at !== seq) return;   // something was unlinked while this list was on its way: it is already old
+      // a person who left the event still counts while a bracelet is linked to them
+      people = r.participants.filter(function (p) { return p.status === 'ACTIVE' || linked(p); });
+      loaded = true;
+      $('stamp').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      render();
+    });
+  }
+  function shown() {
+    var q = $('search').value.trim().toLowerCase(), k = $('kind').value;
+    return people.filter(function (p) {
+      return linked(p) === (tab === 'MISS') && (!k || (k === 'S') === isStaff(p)) && (!q || (p.id + ' ' + p.name + ' ' + (p.team || '')).toLowerCase().indexOf(q) >= 0);
+    });
+  }
+  function render() {
+    if (!loaded) { $('list').innerHTML = '<p class="muted" style="padding:12px">Loading…</p>'; return; }
+    var miss = people.filter(linked).length, done = people.length - miss;
+    $('nMiss').textContent = miss; $('nDone').textContent = done;
+    $('bar').style.width = (people.length ? 100 * done / people.length : 0) + '%';
+    $('tabMiss').textContent = 'Missing (' + miss + ')'; $('tabDone').textContent = 'Unlinked (' + done + ')';
+    $('list').innerHTML = shown().map(function (p) {
+      return '<div class="item"><span class="id">' + BH.esc(p.id) + '</span><span class="nm">' + BH.esc(p.name) + '<br><small class="muted">' + BH.esc(isStaff(p) ? 'Organiser' : p.team || '') + '</small></span>' +
+        (linked(p) ? '<button class="btn small" type="button" data-id="' + BH.esc(p.id) + '">Unlink</button>' : '<span class="plus">✓</span>') + '</div>';
+    }).join('') || '<p class="muted" style="padding:12px">' + (tab === 'MISS' && !miss ? 'Every bracelet is unlinked 🎉' : 'Nobody to show') + '</p>';
+  }
+  function setTab(t) { tab = t; $('tabMiss').setAttribute('aria-pressed', t === 'MISS'); $('tabDone').setAttribute('aria-pressed', t === 'DONE'); render(); }
+  $('tabMiss').onclick = function () { setTab('MISS'); };
+  $('tabDone').onclick = function () { setTab('DONE'); };
+  $('search').addEventListener('input', render);
+  $('kind').addEventListener('change', render);
+  $('refBtn').onclick = load;
+
+  /* ---------- unlink ---------- */
+  function say(kind, html, extra) { BH.show('result', true); $('result').innerHTML = '<div class="msg ' + kind + '">' + html + '</div>' + (extra || ''); }
+  function label(o) { return '<b>' + BH.esc(o.id + ' ' + o.name) + '</b>' + (o.team ? ' (' + BH.esc(o.team) + ')' : ''); }
+  /* A scan only shows whose bracelet it is. Nothing is unlinked until Confirm is pressed. */
+  function onScan(s) {
+    if (!S) return;
+    if (busy) { waiting = s; return; }   // still working on the one before: this one comes next
+    busy = true; say('warn', 'Checking whose bracelet this is…');
+    var codes = s.codes.slice();
+    (function tryNext() {   // a chip can carry two codes: its own number and our link
+      BH.api('link.check', { session: S.session, code: codes.shift() }).then(function (r) {
+        if (!S) return;
+        if (r.ok && !r.owner && codes.length) return tryNext();
+        busy = false;
+        if (r.ok && r.owner) ask(r.owner, s.codes);
+        else if (r.ok) say('warn', 'This bracelet is not linked to anyone. It was already unlinked, or never linked.');
+        else if (r.code === 'SESSION_EXPIRED' || r.code === 'NOT_AUTHORIZED') return logout();
+        else say('err', '⚠️ ' + BH.esc(BH.fmtErr(r)) + ' Scan the bracelet again.');
+        next();
+      });
+    })();
+  }
+  function next() { if (waiting && !busy) { var s = waiting; waiting = null; onScan(s); } }
+  function ask(o, codes) {
+    say('warn', (codes ? 'This bracelet belongs to ' : 'Unlink without scanning: ') + label(o),
+      '<button class="btn red" id="yesBtn" type="button" style="margin-top:8px">Confirm: unlink ' + BH.esc(o.name) + '</button><button class="btn small" id="noBtn" type="button" style="margin-top:8px">Cancel</button>');
+    $('result').scrollIntoView({ block: 'center' });
+    $('noBtn').onclick = function () { BH.show('result', false); };
+    $('yesBtn').onclick = function () { if (!busy) unlink(o, codes); };
+  }
+  function unlink(o, codes) {
+    busy = true; say('warn', 'Unlinking ' + label(o) + '…');
+    var d = { session: S.session, participantId: o.id }; if (codes) d.codes = codes;
+    BH.api('link.unlink', d).then(function (r) {
+      busy = false; if (!S) return;
+      if (r.ok) {
+        seq++; var p = byId(o.id); if (p) p.bracelet = 'NONE';
+        render(); if (navigator.vibrate) navigator.vibrate([60, 60, 60]);
+        say('ok', '✓ Unlinked: ' + label(o) + '<br><small>Ready for the next bracelet.</small>');
+      } else {
+        if (r.code === 'SESSION_EXPIRED' || r.code === 'NOT_AUTHORIZED') return logout();
+        if (r.code === 'NOT_LINKED') say('warn', label(o) + ' was already unlinked.');
+        else if (r.code === 'NETWORK' || r.code === 'BAD_RESPONSE' || r.code === 'BUSY') {
+          say('err', '⚠️ Not confirmed for ' + label(o) + '. Trying again is safe.', '<button class="btn" id="againBtn" type="button" style="margin-top:8px">Try again</button>');
+          $('againBtn').onclick = function () { if (!busy) unlink(o, codes); };
+        } else say('err', '❌ Not unlinked: ' + BH.esc(BH.fmtErr(r)));
+        load();
+      }
+      if (r.ok) next(); else waiting = null;   // keep an error on screen
+    });
+  }
+  // no bracelet in hand (broken, or it will not scan)
+  $('list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-id]'); if (!b || busy) return; var p = byId(b.getAttribute('data-id')); if (p) ask(p, null);
+  });
+
+  /* ---------- scanning: starts only when the admin presses the button ---------- */
+  var nfc = new BH.NFC(onScan, function (st, err) {
+    $('nfcState').textContent = { listening: 'Scanning is on. Hold each bracelet to the back of the phone, one after another.', stopped: 'Scanning is off.', unsupported: 'No NFC in this browser.',
+      denied: 'NFC is blocked for this site. In Chrome tap the icon left of the address → Permissions → NFC → Allow, then reload.', error: 'NFC error: ' + (err && err.message || 'is NFC turned on?'),
+      readerror: 'Could not read that bracelet. Hold it still.', empty: 'No ID found on that bracelet.' }[st] || '';
+    $('nfcBtn').textContent = nfc.running() ? '⏹ Stop scanning' : '📶 Start scanning';
+    $('nfcBtn').classList.toggle('listening', nfc.running());
+  });
+  $('nfcBtn').onclick = function () { if (!BH.hasNFC && BH.isIOS) return BH.iosRead('unlink'); if (nfc.running()) nfc.stop(); else nfc.start(); };
+  if (!BH.hasNFC) {
+    if (BH.isIOS) { $('nfcBtn').textContent = '📶 Scan a bracelet (iPhone)'; $('nfcState').textContent = 'Opens the NFC Helper app for each bracelet, then comes back here to confirm.'; }
+    else { $('nfcBtn').disabled = true; $('nfcState').textContent = 'No NFC in this browser. Use an Android phone with Chrome, or an iPhone.'; }
+  }
+  function iosReadBack() {
+    var st = BH.store('bh_iosread');   // only a scan started on this page counts, never a link someone sends
+    if (!st || st.extra !== 'unlink' || Date.now() - st.at > 300000) { if (location.search) history.replaceState(null, '', location.pathname); return; }
+    var r = BH.iosReadResult(); if (!r) return;
+    if (r.error) return say('err', 'NFC Helper did not send the bracelet ID. Try again.');
+    onScan({ codes: [r.code] });
+  }
+
+  /* ---------- download the list on screen (opens in Excel) ---------- */
+  function cell(v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
+  $('csvBtn').onclick = function () {
+    var rows = [['ID', 'Name', 'Team', 'Type', 'Status']].concat(shown().map(function (p) { return [p.id, p.name, p.team, isStaff(p) ? 'Organiser' : 'Participant', linked(p) ? 'Missing' : 'Unlinked']; }));
+    var a = document.createElement('a'), u = URL.createObjectURL(new Blob(['\ufeff' + rows.map(function (r) { return r.map(cell).join(','); }).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.href = u; a.download = 'bracelets-' + (tab === 'MISS' ? 'missing' : 'unlinked') + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
+  };
+
+  function start() {
+    BH.show('loginBox', false); BH.show('appBox', true); BH.show('logout', true);
+    $('who').textContent = S.me.name + ' · admin'; render();
+    load(); iosReadBack();
+    clearInterval(timer); timer = setInterval(function () { if (document.visibilityState === 'visible' && !busy) load(); }, 10000);   // other admins' scans
+  }
+  S = BH.store(KEY);
+  if (S && S.session && isAdmin(S.me)) start(); else S = null;
+})();
+</script>
+</body>
+</html>
