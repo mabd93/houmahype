@@ -91,6 +91,7 @@
 
   /* ---------- lists: linked = missing, not linked = done ---------- */
   function linked(p) { return p.bracelet === 'VERIFIED'; }
+  function freed(p) { return p.bracelet === 'NONE'; }   // set by the unlink; NOT_WRITTEN = never had a bracelet
   function isStaff(p) { return p.kind === 'STAFF'; }
   function byId(id) { return people.filter(function (p) { return p.id === id; })[0]; }
   function load() {
@@ -103,8 +104,8 @@
         $('stamp').textContent = '⚠️ List not updated: ' + BH.fmtErr(r); return;
       }
       if (at !== seq) return;   // something was unlinked while this list was on its way: it is already old
-      // a person who left the event still counts while a bracelet is linked to them
-      people = r.participants.filter(function (p) { return p.status === 'ACTIVE' || linked(p); });
+      // people who never had a bracelet are in neither list
+      people = r.participants.filter(function (p) { return linked(p) || freed(p); });
       loaded = true;
       $('stamp').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       render();
@@ -166,8 +167,8 @@
   }
   function unlink(o, codes) {
     busy = true; say('warn', 'Unlinking ' + label(o) + '…');
-    var d = { session: S.session, participantId: o.id }; if (codes) d.codes = codes;
-    BH.api('link.unlink', d).then(function (r) {
+    // frees every code of this person; the server keeps the history, and the bracelet can be linked again
+    BH.api('admin.revokeBracelet', { session: S.session, participantId: o.id, reason: codes ? 'Returned (scanned)' : 'Unlinked by hand' }).then(function (r) {
       busy = false; if (!S) return;
       if (r.ok) {
         seq++; var p = byId(o.id); if (p) p.bracelet = 'NONE';
@@ -175,8 +176,7 @@
         say('ok', '✓ Unlinked: ' + label(o) + '<br><small>Ready for the next bracelet.</small>');
       } else {
         if (r.code === 'SESSION_EXPIRED' || r.code === 'NOT_AUTHORIZED') return logout();
-        if (r.code === 'NOT_LINKED') say('warn', label(o) + ' was already unlinked.');
-        else if (r.code === 'NETWORK' || r.code === 'BAD_RESPONSE' || r.code === 'BUSY') {
+        if (r.code === 'NETWORK' || r.code === 'BAD_RESPONSE' || r.code === 'BUSY') {
           say('err', '⚠️ Not confirmed for ' + label(o) + '. Trying again is safe.', '<button class="btn" id="againBtn" type="button" style="margin-top:8px">Try again</button>');
           $('againBtn').onclick = function () { if (!busy) unlink(o, codes); };
         } else say('err', '❌ Not unlinked: ' + BH.esc(BH.fmtErr(r)));
