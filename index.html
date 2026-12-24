@@ -527,17 +527,10 @@ h2{font-size:clamp(28px,5.2vw,46px)}
 </div></section>
 
 <section id="book"><div class="wrap">
-<h2>Book a school visit</h2>
-<p class="sub">For principals and school leaders: tell us about your school and we will arrange an inspection tour.</p>
-<form id="f">
-<label>School name<input name="school" required></label>
-<label>Your name and role<input name="name" required></label>
-<label>Email<input type="email" name="email" required></label>
-<label>City<select name="city"><option>Abu Dhabi</option><option>Dubai</option><option>Riyadh</option><option>Cairo</option><option>Other</option></select></label>
-<label>Approximate number of students<input name="n" inputmode="numeric"></label>
-<label>Notes<textarea name="notes" rows="3"></textarea></label>
-<button class="btn" type="submit">Request a visit</button><div id="msg" role="status"></div>
-</form></div></section>
+<h2>Request a quote</h2>
+<p class="sub">For schools, universities, companies and sponsors in the Gulf and Egypt. Tell us about your event and we will reply within one working day. We plan with about 3 months' notice.</p>
+<iframe class="airtable-embed" src="https://airtable.com/embed/appCaApyQ5VRFwhaF/pag9JjGkC9ghSQ1ph/form" title="Request a quote from HoumaHype" frameborder="0" loading="lazy" style="background:transparent;border:1px solid #ccc;border-radius:12px;width:100%;height:1500px"></iframe>
+</div></section>
 
 <footer><div class="wrap">© HoumaHype · High Aura. Higher Achievement.<br><a href="mailto:info@houmahype.com" style="color:var(--cy)">info@houmahype.com</a><br>Technology • Energy • Excellence</div></footer>
 
@@ -579,10 +572,7 @@ render();
 
 var c=document.getElementById('cities');
 [['Cairo','Egypt','Events running since 2023'],['Abu Dhabi','UAE','Planned for schools'],['Dubai','UAE','Planned for schools'],['Riyadh','Saudi Arabia','Planned for schools']].forEach(function(x){c.insertAdjacentHTML('beforeend','<div class="card"><div class="tag">'+x[1]+'</div><h3>'+x[0]+'</h3><p>'+x[2]+'</p></div>')});
-document.getElementById('f').onsubmit=function(e){e.preventDefault();var d=new FormData(e.target),m=document.getElementById('msg');
-if(!INBOX){m.textContent='Thank you. Our booking inbox is being connected, so please check back shortly.';return}
-var body=['School: '+d.get('school'),'Contact: '+d.get('name'),'Email: '+d.get('email'),'City: '+d.get('city'),'Students: '+d.get('n'),'Notes: '+d.get('notes')].join('\n');
-location.href='mailto:'+INBOX+'?subject='+encodeURIComponent('School visit request: '+d.get('school'))+'&body='+encodeURIComponent(body);m.textContent='Opening your email app to send the request.'};
+
 
 var VIDEOS={e1:'event1.mp4',i1:'',e2:['event2.mp4','v/e2_01.mp4','v/e2_02.mp4','v/e2_03.mp4','v/e2f_01.mp4','v/e2f_02.mp4'],i2:'',e3:['event3.mp4','v/e3_01.mp4','v/e3_02.mp4','v/e3_03.mp4','v/e3_04.mp4','v/e3_05.mp4','v/e3_06.mp4','v/e3_07.mp4','v/e3_08.mp4','v/e3_09.mp4','v/e3_10.mp4','v/e3_11.mp4','v/e3_12.mp4'],i3:'',e4:''};
 var VN={'Barhoumatic Event I':'e1','Barhoumatic Iftar I':'i1','Barhoumatic Event II':'e2','Barhoumatic Iftar II':'i2','Barhoumatic Event III: Squid Game':'e3','Barhoumatic Iftar III':'i3','Barhoumatic Event IV: El-Le\u2019ba (The Game)':'e4'};
