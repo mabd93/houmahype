@@ -223,6 +223,26 @@ h2::after{width:110px}
 footer{background:url(brand/garland.svg) repeat-x center top;padding-top:84px}
 @media(max-width:820px){.moon{right:20px;top:26px;width:64px;height:64px;box-shadow:inset -14px 6px 0 0 #ffe7a6}.hero{padding-top:120px}.lan{--l:14px!important;--s:40px!important}.lan.m{display:none}.lan:nth-of-type(2){--l:34px!important}.hero .wrap{padding-bottom:130px}.cd{gap:8px}.cd div{min-width:0;flex:1;padding:10px 6px}.cd b{font-size:26px}}
 @media(prefers-reduced-motion:reduce){.lan,.fl,.btn.big,.sticky{animation:none}}
+/* more Ramadan */
+section{padding-top:104px}
+section::before{content:'';position:absolute;left:0;right:0;top:0;height:64px;background:url(brand/garland.svg) repeat-x center top;pointer-events:none}
+#stage{background:radial-gradient(90% 70% at 50% 0%,rgba(110,44,120,.4),transparent 70%)}
+.tw{position:absolute;inset:0;background-image:radial-gradient(circle,#fff 1px,transparent 1.800px),radial-gradient(circle,#ffe7a6 1.200px,transparent 2px),radial-gradient(circle,#fff .8px,transparent 1.500px);background-size:313px 277px,231px 337px,149px 211px;background-position:20px 30px,90px 110px,60px 10px;opacity:.75;animation:tw 4s ease-in-out infinite alternate;-webkit-mask:linear-gradient(#000 55%,transparent 85%);mask:linear-gradient(#000 55%,transparent 85%)}
+.tw.b{transform:scale(-1,1) translateX(37px);animation-delay:-4s;animation-duration:5.500s}
+@keyframes tw{from{opacity:.2}to{opacity:.8}}
+.kareem.sm{font-size:34px}footer .kareem{text-align:center}
+.lan.side{display:none}
+@media(min-width:1240px){section>.lan.side{display:block;--l:70px;--s:56px;--d:6s;left:calc((100vw - 1080px)/4 - 34px)}section>.lan.side.r{left:auto;right:calc((100vw - 1080px)/4 - 34px);--l:120px;--d:7.400s}}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 24px;max-width:480px}
+.acts div{text-align:center;padding:26px 8px 14px;border:1px solid var(--gold);border-radius:90px 90px 14px 14px;background:linear-gradient(rgba(255,184,70,.2),rgba(19,27,66,.8))}
+.acts svg{width:48px;height:48px;display:block;margin:0 auto 8px}.acts b{font-size:14px;text-transform:uppercase;letter-spacing:.04em}
+.past figure{border:2px solid var(--gold);border-radius:50% 50% 14px 14px/38% 38% 14px 14px;height:260px;box-shadow:0 0 26px rgba(255,176,56,.22)}
+.past figure:last-child{border-radius:50% 50% 14px 14px/46% 46% 14px 14px}
+.vframe{border-radius:50% 50% 24px 24px/24% 24% 24px 24px;border-color:var(--gold);transform:none;box-shadow:0 0 0 6px rgba(10,16,48,.9),0 0 0 8px var(--gold),0 0 50px rgba(255,176,56,.4)}
+.live{left:50%;top:auto;bottom:42px;transform:translateX(-50%);white-space:nowrap}
+.poster img{height:46%}.poster{padding-bottom:40px}
+.lanban{background:url(brand/lantern.svg) center/auto 86% no-repeat,url(brand/garland.svg) repeat-x center top/200px 40px,radial-gradient(circle at 50% 55%,rgba(255,184,70,.5),transparent 60%),linear-gradient(#0a1030,#4a1f4f)!important}
+@media(prefers-reduced-motion:reduce){.tw{animation:none}}
 /*RAMADAN-CSS-END*/
 </style>
 </head>
@@ -231,12 +251,12 @@ footer{background:url(brand/garland.svg) repeat-x center top;padding-top:84px}
 <div class="links"><a href="#iftar">Iftar IV</a><a href="#portfolio">Portfolio</a><a href="#schools">For schools</a><a href="#loop">The Loop</a><a href="#tech">Roadmap</a></div>
 <div class="navbtns"><button class="btn reg" type="button" id="regbtn" aria-haspopup="dialog" style="padding:8px 16px;font-size:14px">Register</button><button class="btn alt" type="button" id="signbtn" aria-haspopup="dialog" style="padding:8px 16px;font-size:14px">Sign in</button><a class="btn navbook" href="#book" style="padding:8px 16px;font-size:14px">Request a quote</a></div></div></nav>
 
-<header class="hero" id="top"><div class="sky" aria-hidden="true"><i class="moon"></i><span class="lan" style="--x:3%;--l:36px;--s:46px;--d:5.2s"></span><span class="lan" style="--x:45%;--l:64px;--s:62px;--d:6.4s"></span><span class="lan" style="--x:57%;--l:18px;--s:44px;--d:4.8s"></span><span class="lan m" style="--x:88%;--l:88px;--s:76px;--d:7s"></span><span class="lan m" style="--x:96%;--l:24px;--s:46px;--d:5.6s"></span></div><div class="wrap herogrid">
+<header class="hero" id="top"><div class="sky" aria-hidden="true"><i class="tw"></i><i class="tw b"></i><i class="moon"></i><span class="lan" style="--x:3%;--l:36px;--s:46px;--d:5.2s"></span><span class="lan" style="--x:45%;--l:64px;--s:62px;--d:6.4s"></span><span class="lan" style="--x:57%;--l:18px;--s:44px;--d:4.8s"></span><span class="lan m" style="--x:88%;--l:88px;--s:76px;--d:7s"></span><span class="lan m" style="--x:96%;--l:24px;--s:46px;--d:5.6s"></span></div><div class="wrap herogrid">
 <div class="heroL">
 <div class="herologo"><img src="brand/houmahype-logo-truck.png" alt="HoumaHype: Edutainment, Kinetic STEM, Talent Pipeline"></div>
 <div class="kareem" lang="ar" dir="rtl">رمضان كريم</div>
 <h1 class="hh">Barhoumatic <span class="tb">Iftar IV</span></h1>
-<p class="lead"><b>Friday 26 February 2027.</b> Our fourth Ramadan iftar: one table, one team, one big night together.</p>
+<p class="lead"><b>Friday 26 February 2027.</b> An iftar together, with football and padel.</p>
 <div class="cd" data-cd role="timer" aria-label="Countdown to Barhoumatic Iftar IV"></div>
 <div class="cta"><button class="btn big reg" type="button" data-reg aria-haspopup="dialog">Register for an event</button><a class="btn alt" href="#book">Request a game day</a><a class="btn alt" href="#portfolio">Watch our events</a></div>
 <div class="stats">
@@ -249,15 +269,21 @@ footer{background:url(brand/garland.svg) repeat-x center top;padding-top:84px}
 <div class="vs2 on poster"><span class="live" style="background:var(--brand);border:1px solid var(--gold)">&#9790; NEXT EVENT</span><img src="brand/lantern.svg" alt=""><b>Barhoumatic<br>Iftar IV</b><small>Friday 26 February 2027</small></div>
 <div class="vdots"></div></div></div>
 </div>
-<div class="ticker"><div class="tk"><span>BARHOUMATIC IFTAR IV</span><span>26 FEBRUARY 2027</span><span class="rd">RAMADAN KAREEM</span><span>REGISTRATION OPENS SOON</span><span>HIGH AURA. HIGHER ACHIEVEMENT.</span><span>BARHOUMATIC IFTAR IV</span><span>26 FEBRUARY 2027</span><span class="rd">RAMADAN KAREEM</span><span>REGISTRATION OPENS SOON</span><span>HIGH AURA. HIGHER ACHIEVEMENT.</span><span>BARHOUMATIC IFTAR IV</span><span>26 FEBRUARY 2027</span><span class="rd">RAMADAN KAREEM</span><span>REGISTRATION OPENS SOON</span><span>HIGH AURA. HIGHER ACHIEVEMENT.</span><span>BARHOUMATIC IFTAR IV</span><span>26 FEBRUARY 2027</span><span class="rd">RAMADAN KAREEM</span><span>REGISTRATION OPENS SOON</span><span>HIGH AURA. HIGHER ACHIEVEMENT.</span></div></div>
+<div class="ticker"><div class="tk"><span>BARHOUMATIC IFTAR IV</span><span>26 FEBRUARY 2027</span><span class="rd">RAMADAN KAREEM</span><span>FOOTBALL</span><span>PADEL</span><span>REGISTRATION OPENS SOON</span><span>HIGH AURA. HIGHER ACHIEVEMENT.</span><span>BARHOUMATIC IFTAR IV</span><span>26 FEBRUARY 2027</span><span class="rd">RAMADAN KAREEM</span><span>FOOTBALL</span><span>PADEL</span><span>REGISTRATION OPENS SOON</span><span>HIGH AURA. HIGHER ACHIEVEMENT.</span><span>BARHOUMATIC IFTAR IV</span><span>26 FEBRUARY 2027</span><span class="rd">RAMADAN KAREEM</span><span>FOOTBALL</span><span>PADEL</span><span>REGISTRATION OPENS SOON</span><span>HIGH AURA. HIGHER ACHIEVEMENT.</span><span>BARHOUMATIC IFTAR IV</span><span>26 FEBRUARY 2027</span><span class="rd">RAMADAN KAREEM</span><span>FOOTBALL</span><span>PADEL</span><span>REGISTRATION OPENS SOON</span><span>HIGH AURA. HIGHER ACHIEVEMENT.</span></div></div>
 </header>
 
 <!--IFTAR-START-->
 <section id="iftar"><div class="wrap split">
 <div>
+<div class="kareem sm" lang="ar" dir="rtl">أهلاً رمضان</div>
 <div class="eyebrow">Next event · Ramadan 2027</div>
 <h2>Barhoumatic Iftar&nbsp;IV</h2>
-<p class="sub">We break the fast together on Friday 26 February 2027. It is our fourth Ramadan iftar, after three years on the pitch with you.</p>
+<p class="sub">We break the fast together on Friday 26 February 2027. We play too: football and padel, all at the same event.</p>
+<div class="acts">
+<div><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M31 6a19 19 0 1 0 11 27A16 16 0 0 1 31 6z" fill="#ffd873"/><path d="M36 14l1.800 4.200L42 20l-4.200 1.800L36 26l-1.800-4.200L30 20l4.200-1.800z" fill="#fff"/></svg><b>Iftar</b></div>
+<div><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#fff"/><path d="M24 16l8 5.800-3 9.400H19l-3-9.400zM24 5v11M42 19l-10 2.800M35.500 39L29 31.200M12.500 39L19 31.200M6 19l10 2.800" fill="#131b42" stroke="#131b42" stroke-width="2.400" stroke-linejoin="round"/></svg><b>Football</b></div>
+<div><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(35 24 24)"><path d="M24 3c9 0 14 6 14 13 0 8-6 12-10 15h-8c-4-3-10-7-10-15C10 9 15 3 24 3z" fill="#e0334a" stroke="#ffd873" stroke-width="2"/><path d="M21.500 31h5v14h-5z" fill="#ffd873"/><g fill="#131b42"><circle cx="18" cy="12" r="1.700"/><circle cx="24" cy="12" r="1.700"/><circle cx="30" cy="12" r="1.700"/><circle cx="18" cy="18" r="1.700"/><circle cx="24" cy="18" r="1.700"/><circle cx="30" cy="18" r="1.700"/><circle cx="24" cy="24" r="1.700"/></g></g><circle cx="40" cy="38" r="5" fill="#d8f05a"/></svg><b>Padel</b></div>
+</div>
 <div class="cd" data-cd role="timer" aria-label="Countdown to Barhoumatic Iftar IV"></div>
 <p class="soonp"><b>Registration opens soon.</b> The venue, time and ticket details will be posted here.</p>
 </div>
@@ -504,7 +530,7 @@ footer{background:url(brand/garland.svg) repeat-x center top;padding-top:84px}
 <h2>Our event portfolio</h2>
 <p class="sub">Student events since 2023, with up to 300 participants and up to 36 teams. Next up is Barhoumatic Iftar IV.</p>
 <div class="grid">
-<div class="card" style="border-color:var(--cy)"><div class="tag">26 Feb 2027 · Next event</div><h3>Barhoumatic Iftar IV</h3><p>The fourth Ramadan iftar event. Registration opens soon.</p></div>
+<div class="card" style="border-color:var(--cy)"><div class="tag">26 Feb 2027 · Next event</div><h3>Barhoumatic Iftar IV</h3><p>Iftar, football and padel. Registration opens soon.</p></div>
 <div class="card"><div class="tag">4 Dec 2026</div><h3>Barhoumatic Event IV: El-Le’ba (The Game)</h3><p>Club 7, Maadi, Cairo. Team battles inspired by the Egyptian series, with NFC wristbands and a live leaderboard.</p></div>
 <div class="card"><div class="tag">Ramadan 2026</div><h3>Barhoumatic Iftar III</h3><p>The third Ramadan iftar event.</p></div>
 <div class="card"><div class="tag">Dec 2025</div><h3>Barhoumatic Event III: Squid Game</h3><p>A themed edition where the games and stations followed the Squid Game theme.</p></div>
@@ -581,7 +607,7 @@ footer{background:url(brand/garland.svg) repeat-x center top;padding-top:84px}
 <iframe class="airtable-embed" src="https://airtable.com/embed/appCaApyQ5VRFwhaF/pag9JjGkC9ghSQ1ph/form" title="Request a quote from HoumaHype" frameborder="0" loading="lazy" style="background:transparent;border:1px solid #ccc;border-radius:12px;width:100%;height:1500px"></iframe>
 </div></section>
 
-<footer><div class="wrap">© HoumaHype · High Aura. Higher Achievement.<br><a href="mailto:info@houmahype.com" style="color:var(--cy)">info@houmahype.com</a><br>Technology • Energy • Excellence</div></footer>
+<footer><div class="wrap"><div class="kareem sm" lang="ar" dir="rtl">رمضان كريم</div>© HoumaHype · High Aura. Higher Achievement.<br><a href="mailto:info@houmahype.com" style="color:var(--cy)">info@houmahype.com</a><br>Technology • Energy • Excellence</div></footer>
 
 <script>
 var INBOX="info@houmahype.com"; // set to the booking email address to enable the form
@@ -660,7 +686,7 @@ for(var i=0;i<16;i++){var f=document.createElement('span');f.className='fl';f.te
 var B={'Barhoumatic Event I':['\ud83c\udfaf','#D4A017,#0a3d62','e'],'Barhoumatic Iftar I':['\ud83c\udf19','#e0334a,#7a3d00','i'],'Barhoumatic Event II':['\u26bd','#D4A017,#14213d','e'],'Barhoumatic Iftar II':['\ud83c\udf19','#e0334a,#5a2d00','i'],'Barhoumatic Event III: Squid Game':['\ud83e\udd91','#e91e63,#3a0a24','e'],'Barhoumatic Iftar III':['\ud83c\udf19','#e0334a,#3d1f00','i'],'Barhoumatic Iftar IV':['\ud83c\udf19','#D4A017,#131B42','i'],'Barhoumatic Event IV: El-Le\u2019ba (The Game)':['\ud83c\udfae','#D4A017,#e0334a','e']};
 var COVERS={'Barhoumatic Event III: Squid Game':'e3cover.jpg','Barhoumatic Event II':'e2cover.jpg','Barhoumatic Event I':'e1cover.jpg','Barhoumatic Iftar I':'i1cover.jpg','Barhoumatic Iftar II':'i2cover.jpg','Barhoumatic Iftar III':'i3cover.jpg','Barhoumatic Event IV: El-Le\u2019ba (The Game)':'e4cover.jpg'};
 var cs=document.querySelectorAll('#portfolio .card');
-[].forEach.call(cs,function(c){var t=c.querySelector('h3').textContent.trim(),b=B[t];if(!b)return;c.dataset.k=b[2];var d=document.createElement('div');d.className='ban';d.style.background='linear-gradient(135deg,'+b[1]+')';d.textContent=b[0];if(COVERS[t]){d.textContent='';d.style.cssText+=(COVERS[t]==='e4cover.jpg'?';height:0;padding-top:125%;':';height:210px;')+'background:#000 url('+COVERS[t]+') center 30%/cover no-repeat'}c.insertBefore(d,c.firstChild)});
+[].forEach.call(cs,function(c){var t=c.querySelector('h3').textContent.trim(),b=B[t];if(!b)return;c.dataset.k=b[2];var d=document.createElement('div');d.className='ban';d.style.background='linear-gradient(135deg,'+b[1]+')';d.textContent=b[0];if(COVERS[t]){d.textContent='';d.style.cssText+=(COVERS[t]==='e4cover.jpg'?';height:0;padding-top:125%;':';height:210px;')+'background:#000 url('+COVERS[t]+') center 30%/cover no-repeat'}if(t==='Barhoumatic Iftar IV'){d.textContent='';d.className='ban lanban'}c.insertBefore(d,c.firstChild)});
 var g=document.querySelector('#portfolio .grid'),ch=document.createElement('div');ch.className='chips';
 [['all','All'],['e','Main events'],['i','Ramadan iftars']].forEach(function(x,i){var b=document.createElement('button');b.textContent=x[1];if(!i)b.className='on';b.onclick=function(){[].forEach.call(ch.children,function(y){y.className=''});b.className='on';[].forEach.call(cs,function(c){c.style.display=(x[0]==='all'||c.dataset.k===x[0])?'':'none'})};ch.appendChild(b)});
 g.parentNode.insertBefore(ch,g);
@@ -672,6 +698,8 @@ o.forEach(function(x,r){var e=document.getElementById('r'+x[1]);e.style.order=r;
 window.lbRound=function(){sc=sc.map(function(v){return v+Math.floor(Math.random()*90)+10});paint()};
 window.lbReset=function(){sc=sc.map(function(){return 0});paint()};
 paint();
+// a pair of hanging lanterns beside each section (wide screens)
+[].forEach.call(document.querySelectorAll('body>section'),function(e){['l','r'].forEach(function(k){var x=document.createElement('span');x.className='lan side '+k;x.setAttribute('aria-hidden','true');e.appendChild(x)})});
 // scroll reveal
 var els=document.querySelectorAll('section .card,.stat,section h2,.chips');
 els.forEach(function(e){e.classList.add('rv')});
@@ -696,7 +724,7 @@ document.querySelectorAll('[data-count]').forEach(function(e){var t=+e.dataset.c
 </script>
 <div class="smodal" id="sm" role="dialog" aria-modal="true" aria-labelledby="smt" onclick="if(event.target===this)closeS()"><div class="sbox"><button class="sx" type="button" aria-label="Close" onclick="closeS()">&times;</button><h3 id="smt">Sign in</h3><p>Choose how you are joining the event.</p><a class="sopt" href="/barhoumatic/participants/"><b>Participant</b><span>Player ID (e.g. M001) + 6-digit PIN: see your Barhams, team points and your station now / next.</span></a><a class="sopt" href="/barhoumatic/organisers/"><b>Organiser / staff</b><span>Staff ID (A01, G01, T01, O01) + 6-digit PIN: scan bracelets, add points, finish rounds.</span></a><a class="sopt" href="/barhoumatic/"><b>All Barhoumatic pages</b><span>Everything in one place: participants, organisers and admin (write bracelets).</span></a></div></div>
 <div class="vmodal" id="vm" onclick="if(event.target===this)closeV()"><div class="vbox"><video id="vv" controls playsinline preload="none" style="display:none;max-height:80vh;max-width:100%;margin:0 auto;border-radius:12px;background:#000"></video><iframe id="vf" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe><div class="vbar"><span style="display:flex;gap:8px;align-items:center"><button class="btn2" id="vp" style="flex:none;padding:8px 14px;display:none" onclick="stepV(-1)">&larr;</button><span id="vn" style="color:var(--mut);font-size:13px"></span><button class="btn2" id="vx" style="flex:none;padding:8px 14px;display:none" onclick="stepV(1)">&rarr;</button></span><a id="vo" target="_blank" rel="noopener">Open in a new tab</a><button class="btn2" style="flex:none;padding:8px 16px" onclick="closeV()">Close</button></div></div></div>
-<div class="smodal" id="rm" role="dialog" aria-modal="true" aria-labelledby="rmt" onclick="if(event.target===this)closeR()"><div class="sbox"><button class="sx" type="button" aria-label="Close" onclick="closeR()">&times;</button><h3 id="rmt">Register</h3><p>Choose the event you want to join.</p><!--IFTAR-REG: when the form is ready, change this div to <a class="sopt" href="FORM_LINK" target="_blank" rel="noopener"> and the small text to "Open the registration page" --><div class="sopt soon"><b>Barhoumatic Iftar IV</b><span>Friday 26 February 2027 · Ramadan iftar</span><small>&#9790; Registration opens soon</small></div><a class="sopt" href="https://script.google.com/macros/s/AKfycbz1V5EumyM8CmFiishA24VTHJ4QehSPjNUCIIAgwEchloXov1Yj54n_Mzk68DDwmbW6yQ/exec" target="_blank" rel="noopener"><b>Squid Game Citadel</b><span>With Citadel International School · Friday 26 March 2027 · Teams of 5 · 1,500 EGP (2,000 EGP with a parent)</span><small>Open the registration page &rarr;</small></a></div></div>
+<div class="smodal" id="rm" role="dialog" aria-modal="true" aria-labelledby="rmt" onclick="if(event.target===this)closeR()"><div class="sbox"><button class="sx" type="button" aria-label="Close" onclick="closeR()">&times;</button><h3 id="rmt">Register</h3><p>Choose the event you want to join.</p><!--IFTAR-REG: when the form is ready, change this div to <a class="sopt" href="FORM_LINK" target="_blank" rel="noopener"> and the small text to "Open the registration page" --><div class="sopt soon"><b>Barhoumatic Iftar IV</b><span>Friday 26 February 2027 · Iftar, football and padel</span><small>&#9790; Registration opens soon</small></div><a class="sopt" href="https://script.google.com/macros/s/AKfycbz1V5EumyM8CmFiishA24VTHJ4QehSPjNUCIIAgwEchloXov1Yj54n_Mzk68DDwmbW6yQ/exec" target="_blank" rel="noopener"><b>Squid Game Citadel</b><span>With Citadel International School · Friday 26 March 2027 · Teams of 5 · 1,500 EGP (2,000 EGP with a parent)</span><small>Open the registration page &rarr;</small></a></div></div>
 <script>
 (function(){var m=document.getElementById('rm'),last=null;
 window.openR=function(){last=document.activeElement;m.classList.add('on');var f=m.querySelector('a.sopt');if(f)f.focus()};
