@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 230">
+<defs>
+<linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#8a5f0c"/><stop offset=".3" stop-color="#f7dc8b"/><stop offset=".55" stop-color="#d4a017"/><stop offset="1" stop-color="#77500a"/></linearGradient>
+<radialGradient id="l" cx=".5" cy=".6" r=".65"><stop offset="0" stop-color="#fffbe0"/><stop offset=".35" stop-color="#ffd76a"/><stop offset=".75" stop-color="#f08a24"/><stop offset="1" stop-color="#a83a12"/></radialGradient>
+<radialGradient id="r" cx=".5" cy=".7" r=".8"><stop offset="0" stop-color="#ff9d6b"/><stop offset=".6" stop-color="#c81f35"/><stop offset="1" stop-color="#7a0c1a"/></radialGradient>
+<radialGradient id="t" cx=".5" cy=".7" r=".8"><stop offset="0" stop-color="#b9fff0"/><stop offset=".6" stop-color="#17a398"/><stop offset="1" stop-color="#0a5560"/></radialGradient>
+</defs>
+<circle cx="60" cy="12" r="9" fill="none" stroke="url(#g)" stroke-width="4"/>
+<path d="M57 21h6v9h-6z" fill="url(#g)"/>
+<path d="M60 28c4 12 26 16 28 38H32c2-22 24-26 28-38z" fill="url(#g)"/>
+<path d="M60 38c3 9 15 13 17 23H43c2-10 14-14 17-23z" fill="url(#r)"/>
+<path d="M24 66h72l6 11H18z" fill="url(#g)"/>
+<path d="M22 77h76l-13 92H35z" fill="url(#l)"/>
+<path d="M22 77h17l6 92H35zM98 77H81l-6 92h10z" fill="url(#t)" opacity=".9"/>
+<path d="M60 84c9 9 15 17 15 29v44H45v-44c0-12 6-20 15-29z" fill="none" stroke="url(#g)" stroke-width="3"/>
+<path d="M60 105l4.700 9.300 9.900-3.200-3.200 9.900 9.300 4.700" fill="none"/>
+<path d="M60 108l4 8.200 8.600-3-3 8.600 8.200 4-8.200 4 3 8.600-8.600-3-4 8.200-4-8.200-8.600 3 3-8.600-8.200-4 8.200-4-3-8.600 8.600 3z" fill="#fff6cf" stroke="#b67c10" stroke-width="1.500"/>
+<path d="M22 77l13 92M98 77l-13 92M39 77l6 92M81 77l-6 92" stroke="url(#g)" stroke-width="3.500" fill="none"/>
+<path d="M30 168h60l8 12H22z" fill="url(#g)"/><path d="M34 180h52l-7 12H41z" fill="url(#g)"/>
+<path d="M60 192v9" stroke="#d4a017" stroke-width="3"/><circle cx="60" cy="204" r="4" fill="#f7dc8b"/><path d="M60 207l-5 20M60 207v21M60 207l5 20" stroke="#c81f35" stroke-width="2.500"/>
+</svg>

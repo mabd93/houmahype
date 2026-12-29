@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0d0d12">
+<meta name="theme-color" content="#0a1030">
 <title>My Barhams · Barhoumatic Event IV</title>
 <link rel="stylesheet" href="/barhoumatic/bh.css">
 </head>
@@ -99,7 +99,7 @@
     $('meId').textContent = me.id;
     $('meName').textContent = me.name;
     $('meCamp').textContent = me.camp ? 'Camp ' + me.camp : 'No camp yet'; $('passWm').textContent = me.camp || 'Barhoumatic';
-    var tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = me.camp === 'MaZoo' ? '#e5383b' : me.camp === 'WiSoo' ? '#2f7bff' : '#0d0d12';
+    var tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = me.camp === 'MaZoo' ? '#e5383b' : me.camp === 'WiSoo' ? '#2f7bff' : '#0a1030';
     document.body.classList.remove('camp-MaZoo', 'camp-WiSoo'); if (me.camp) document.body.classList.add('camp-' + me.camp);
     var inf = me.info || {};
     if (!inf.round) { $('stRound').textContent = 'Rounds have not started yet'; $('stNowLbl').textContent = 'Now'; $('stNow').textContent = '—'; $('stNextLbl').textContent = 'First station (round 1)'; }

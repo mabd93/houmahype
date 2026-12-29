@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="320" height="64" viewBox="0 0 320 64">
+<defs><radialGradient id="b"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".75"/><stop offset="1" stop-color="#ffb52e" stop-opacity="0"/></radialGradient>
+<g id="l"><circle r="17" cy="19" fill="url(#b)"/><path d="M0 0v5" stroke="#d4a017" stroke-width="1.500"/><path d="M0 4c1 4 7 5 8 10H-8c1-5 7-6 8-10z" fill="#d4a017"/><path d="M-9 14H9L6 31H-6z" fill="#ffd76a"/><path d="M-9 14h5l1 17h-3zM9 14H4L3 31h3z" fill="#c81f35"/><path d="M-7 31H7l-2 4H-5z" fill="#d4a017"/></g>
+<g id="d"><circle r="10" cy="5" fill="url(#b)"/><circle r="3.200" cy="5" fill="#fff1c0"/></g></defs>
+<path d="M0 3Q80 35 160 3T320 3" fill="none" stroke="none"/>
+<path d="M0 3Q80 35 160 3Q240 35 320 3" fill="none" stroke="#8f6a17" stroke-width="1.800"/>
+<use xlink:href="#d" x="27" y="12"/><use xlink:href="#d" x="53" y="17"/><use xlink:href="#l" x="80" y="19"/><use xlink:href="#d" x="107" y="17"/><use xlink:href="#d" x="133" y="12"/>
+<use xlink:href="#d" x="187" y="12"/><use xlink:href="#d" x="213" y="17"/><use xlink:href="#l" x="240" y="19"/><use xlink:href="#d" x="267" y="17"/><use xlink:href="#d" x="293" y="12"/>
+</svg>
