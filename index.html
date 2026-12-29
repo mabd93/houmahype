@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;1,800;1,900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;1,800;1,900&family=Aref+Ruqaa:wght@700&display=swap">
 <meta name="description" content="HoumaHype: a mobile arena that mixes sport and STEM thinking and measures the link between body and mind for high schools across the GCC and Egypt.">
-<meta name="theme-color" content="#5B0A0E">
+<meta name="theme-color" content="#0A1030">
 <link rel="icon" type="image/png" href="brand/favicon.png">
 <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
 <title>HoumaHype: Kinetic STEM Infrastructure</title>
 <style>
-:root{--bg:#0B0B0B;--panel:#150709;--line:rgba(212,160,23,.22);--ink:#f6efe6;--mut:#cdb99a;--cy:#D4A017;--or:#e0334a;--brand:#8B0D18;--brand2:#5B0A0E;--gold:#D4A017;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#0A1030;--panel:#131B42;--line:rgba(212,160,23,.22);--ink:#f6efe6;--mut:#d6c9ab;--cy:#D4A017;--or:#e0334a;--brand:#8B0D18;--brand2:#5B0A0E;--gold:#D4A017;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px;background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Montserrat,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:rgba(5,7,10,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:rgba(8,13,40,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
 .logo{font-weight:800;letter-spacing:.04em}.logo b{color:var(--or)}
 nav .links{display:flex;gap:18px;font-size:14px;color:var(--mut);overflow-x:auto}
@@ -40,7 +40,7 @@ section{padding:64px 0}h2{font-size:clamp(26px,4vw,38px);margin:0 0 10px}.sub{co
 .tag{color:var(--cy);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
 .split{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
 @media(max-width:760px){.split{grid-template-columns:1fr}nav .links{display:none}}
-.phone{width:290px;max-width:100%;margin:0 auto;border:2px solid var(--cy);border-radius:34px;padding:14px;background:#0f0507;box-shadow:0 0 40px rgba(212,160,23,.15)}
+.phone{width:290px;max-width:100%;margin:0 auto;border:2px solid var(--cy);border-radius:34px;padding:14px;background:#0d1436;box-shadow:0 0 40px rgba(212,160,23,.15)}
 .screen{min-height:380px;border-radius:22px;background:var(--bg);padding:16px;display:flex;flex-direction:column;gap:10px}
 .orb{width:110px;height:110px;margin:6px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6dd8f,#D4A017 55%,#6b4a05);box-shadow:0 0 40px rgba(212,160,23,.6);animation:p 2.4s ease-in-out infinite}
 @keyframes p{50%{transform:scale(1.07)}}
@@ -73,12 +73,12 @@ footer{border-top:1px solid var(--line);padding:32px 0;color:var(--mut);font-siz
 .btn2{flex:1;background:transparent;color:var(--cy);border:1px solid var(--cy);border-radius:10px;padding:8px;font-size:13px;cursor:pointer;position:relative;overflow:hidden}
 .rip{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;border:2px solid var(--cy);animation:rp .8s ease-out forwards}
 @keyframes rp{to{transform:scale(14);opacity:0}}
-.vault{position:relative;height:160px;border-radius:14px;overflow:hidden;background:#150709;border:1px solid var(--line)}
-.door{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(#2a0d12,#150709);border:2px solid var(--cy);transition:transform 1s;z-index:2}
+.vault{position:relative;height:160px;border-radius:14px;overflow:hidden;background:#131B42;border:1px solid var(--line)}
+.door{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(#1d2759,#131B42);border:2px solid var(--cy);transition:transform 1s;z-index:2}
 .door.l{left:0}.door.r{right:0}.open .door.l{transform:translateX(-100%)}.open .door.r{transform:translateX(100%)}
 .burst{position:absolute;inset:0;background:radial-gradient(circle,rgba(212,160,23,.9),transparent 65%);opacity:0;transition:opacity .6s}.open .burst{opacity:1}
 .loot{position:absolute;inset:0;display:flex;gap:6px;align-items:center;justify-content:center;opacity:0;transition:opacity .6s .5s;z-index:1}.open .loot{opacity:1}
-.lc{background:rgba(5,7,10,.7);border:1px solid var(--or);border-radius:8px;padding:8px 6px;font-size:11px;text-align:center}
+.lc{background:rgba(8,13,40,.7);border:1px solid var(--or);border-radius:8px;padding:8px 6px;font-size:11px;text-align:center}
 .flash{position:absolute;left:0;right:0;top:0;height:100%;background:#fff;opacity:0;animation:fl .7s ease-out forwards;pointer-events:none;z-index:3}
 @keyframes fl{0%{opacity:.9}100%{opacity:0}}
 .pt{position:absolute;left:50%;top:40%;width:6px;height:6px;border-radius:50%;background:var(--or);animation:pt 1s ease-out forwards;z-index:3}
@@ -87,7 +87,7 @@ footer{border-top:1px solid var(--line);padding:32px 0;color:var(--mut);font-siz
 .me{margin-top:auto;border:1px solid var(--cy);box-shadow:0 0 14px rgba(212,160,23,.4);border-radius:12px;padding:8px;text-align:center;font-size:12px}
 .hexb{cursor:pointer}.hexb:hover polygon{filter:brightness(1.3)}
 .vmodal{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;place-items:center;z-index:50;padding:16px}.vmodal.on{display:grid}.vbox{width:min(900px,100%)}.vbox iframe.tk{width:min(340px,100%);height:min(74vh,740px);aspect-ratio:auto;display:block;margin:0 auto}.vbox iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}.vbtn{flex:none;margin-top:12px;padding:8px 16px}.vbar{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:12px}.vbar a{color:var(--cy);font-size:13px}
-html{background:var(--bg)}body{background:transparent!important}body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22320%22 opacity=%220.10%22%3E%3Ctext x=%2230%22 y=%2250%22 font-size=%2226%22 fill=%22%23D4A017%22 font-family=%22Segoe UI,Arial,sans-serif%22%3E%CF%80%3C/text%3E%3Ctext x=%22130%22 y=%2240%22 font-size=%2226%22 fill=%22%23c8283b%22 font-family=%22Segoe UI,Arial,sans-serif%22%3E%E2%88%91%3C/text%3E%3Ctext x=%22220%22 y=%2270%22 font-size=%2226%22 fill=%22%23D4A017%22 font-family=%22Segoe UI,Arial,sans-serif%22%3E%E2%9A%BD%3C/text%3E%3Ctext x=%2260%22 y=%22130%22 font-size=%2226%22 fill=%22%23c8283b%22 font-family=%22Segoe UI,Arial,sans-serif%22%3E%E2%9A%A1%3C/text%3E%3Ctext x=%22160%22 y=%22140%22 font-size=%2226%22 fill=%22%23D4A017%22 font-family=%22Segoe UI,Arial,sans-serif%22%3E%E2%88%9Ax%3C/text%3E%3Ctext x=%22250%22 y=%22160%22 font-size=%2226%22 fill=%22%23c8283b%22 font-family=%22Segoe UI,Arial,sans-serif%22%3E%E2%9A%9B%3C/text%3E%3Ctext x=%2220%22 y=%22210%22 font-size=%2226%22 fill=%22%23D4A017%22 font-family=%22Segoe UI,Arial,sans-serif%22%3E%E2%88%9E%3C/text%3E%3Ctext x=%22110%22 y=%22220%22 font-size=%2226%22 fill=%22%23c8283b%22 font-family=%22Segoe UI,Arial,sans-serif%22%3E%F0%9F%8F%83%3C/text%3E%3Ctext x=%22210%22 y=%22240%22 font-size=%2226%22 fill=%22%23D4A017%22 font-family=%22Segoe UI,Arial,sans-serif%22%3E%CE%94%3C/text%3E%3Ctext x=%22280%22 y=%2220%22 font-size=%2226%22 fill=%22%23c8283b%22 font-family=%22Segoe UI,Arial,sans-serif%22%3E%E2%99%A5%3C/text%3E%3Ctext x=%2290%22 y=%22285%22 font-size=%2226%22 fill=%22%23D4A017%22 font-family=%22Segoe UI,Arial,sans-serif%22%3E%CE%B8%3C/text%3E%3Ctext x=%22250%22 y=%22290%22 font-size=%2226%22 fill=%22%23c8283b%22 font-family=%22Segoe UI,Arial,sans-serif%22%3E%F0%9F%8F%80%3C/text%3E%3C/svg%3E") 0 0/320px 320px,radial-gradient(80% 55% at 50% 0%,rgba(139,13,24,.38),transparent)}section[style*='var(--panel)']{background:rgba(21,7,9,.9)!important}
+html{background:var(--bg)}body{background:transparent!important}body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22320%22 opacity=%220.10%22%3E%3Ctext x=%2230%22 y=%2250%22 font-size=%2226%22 fill=%22%23D4A017%22 font-family=%22Segoe UI,Arial,sans-serif%22%3E%CF%80%3C/text%3E%3Ctext x=%22130%22 y=%2240%22 font-size=%2226%22 fill=%22%23c8283b%22 font-family=%22Segoe UI,Arial,sans-serif%22%3E%E2%88%91%3C/text%3E%3Ctext x=%22220%22 y=%2270%22 font-size=%2226%22 fill=%22%23D4A017%22 font-family=%22Segoe UI,Arial,sans-serif%22%3E%E2%9A%BD%3C/text%3E%3Ctext x=%2260%22 y=%22130%22 font-size=%2226%22 fill=%22%23c8283b%22 font-family=%22Segoe UI,Arial,sans-serif%22%3E%E2%9A%A1%3C/text%3E%3Ctext x=%22160%22 y=%22140%22 font-size=%2226%22 fill=%22%23D4A017%22 font-family=%22Segoe UI,Arial,sans-serif%22%3E%E2%88%9Ax%3C/text%3E%3Ctext x=%22250%22 y=%22160%22 font-size=%2226%22 fill=%22%23c8283b%22 font-family=%22Segoe UI,Arial,sans-serif%22%3E%E2%9A%9B%3C/text%3E%3Ctext x=%2220%22 y=%22210%22 font-size=%2226%22 fill=%22%23D4A017%22 font-family=%22Segoe UI,Arial,sans-serif%22%3E%E2%88%9E%3C/text%3E%3Ctext x=%22110%22 y=%22220%22 font-size=%2226%22 fill=%22%23c8283b%22 font-family=%22Segoe UI,Arial,sans-serif%22%3E%F0%9F%8F%83%3C/text%3E%3Ctext x=%22210%22 y=%22240%22 font-size=%2226%22 fill=%22%23D4A017%22 font-family=%22Segoe UI,Arial,sans-serif%22%3E%CE%94%3C/text%3E%3Ctext x=%22280%22 y=%2220%22 font-size=%2226%22 fill=%22%23c8283b%22 font-family=%22Segoe UI,Arial,sans-serif%22%3E%E2%99%A5%3C/text%3E%3Ctext x=%2290%22 y=%22285%22 font-size=%2226%22 fill=%22%23D4A017%22 font-family=%22Segoe UI,Arial,sans-serif%22%3E%CE%B8%3C/text%3E%3Ctext x=%22250%22 y=%22290%22 font-size=%2226%22 fill=%22%23c8283b%22 font-family=%22Segoe UI,Arial,sans-serif%22%3E%F0%9F%8F%80%3C/text%3E%3C/svg%3E") 0 0/320px 320px,radial-gradient(80% 55% at 50% 0%,rgba(139,13,24,.38),transparent)}section[style*='var(--panel)']{background:rgba(19,27,66,.9)!important}
 
 .rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}.rv.in{opacity:1;transform:none}
 .card{transition:transform .25s,border-color .25s,box-shadow .25s}.card:hover{transform:translateY(-5px);border-color:var(--cy);box-shadow:0 10px 30px rgba(212,160,23,.18)}
@@ -101,7 +101,7 @@ html{background:var(--bg)}body{background:transparent!important}body::before{con
 .lb{display:flex;flex-direction:column;gap:8px;margin-top:10px}.lbr{display:flex;align-items:center;gap:10px;transition:order .5s}.lbr .nm{width:90px;font-size:14px}.lbr .tr{flex:1;background:var(--line);border-radius:8px;height:22px;overflow:hidden}.lbr .fi{height:100%;width:0;transition:width .8s;border-radius:8px}.lbr .pt2{width:56px;text-align:right;font-weight:700}
 .dem{margin-top:24px}
 
-:root{--bg:#0B0B0B;--panel:#150709;--line:rgba(212,160,23,.22);--mut:#cdb99a;--rd:#e0334a;--bl:#2f7bff;--yl:#D4A017}
+:root{--bg:#0A1030;--panel:#131B42;--line:rgba(212,160,23,.22);--mut:#d6c9ab;--rd:#e0334a;--bl:#2f7bff;--yl:#D4A017}
 body{background:transparent}
 h1,h2,.tm,.vsb,.stat b,.cd b,.ban,.tag{font-family:Montserrat,sans-serif;font-style:italic;font-weight:800;letter-spacing:.02em}
 h2{font-size:clamp(34px,6vw,58px);text-transform:uppercase;line-height:1.02;position:relative;padding-bottom:14px}
@@ -134,7 +134,7 @@ h2::after{content:'';position:absolute;left:0;bottom:0;width:90px;height:6px;bor
 .vsb{display:grid;place-items:center;padding:0 14px;background:#111;color:var(--yl);font-size:30px}
 .cd div{border-color:var(--yl);border-radius:14px}.cd b{font-size:38px;font-weight:400;color:var(--yl)}
 section{position:relative}
-section#event,section#tech,section#tour{background:rgba(30,8,12,.92)!important}
+section#event,section#tech,section#tour{background:rgba(17,24,60,.92)!important}
 section#event{border-top:5px solid;border-image:linear-gradient(90deg,var(--brand),var(--gold)) 1}
 .ban{height:190px;font-size:64px;border-radius:16px 16px 0 0}
 .ban[style*="url"]{background-size:cover!important;transition:transform .6s}
@@ -161,7 +161,7 @@ section#event{border-top:5px solid;border-image:linear-gradient(90deg,var(--bran
 .sopt span{display:block;font-size:14px;color:var(--mut);margin-top:2px}
 
 /* HoumaHype brand layer. Deep Crimson #8B0D18, Burgundy #5B0A0E, Metallic Gold #D4A017, Obsidian #0B0B0B, White. Typeface: Montserrat. */
-nav{background:rgba(11,11,11,.94);border-bottom:2px solid var(--gold)}
+nav{background:rgba(8,13,40,.94);border-bottom:2px solid var(--gold)}
 nav .wrap{height:68px}
 .logo .lg{display:flex;background:#fff;border-radius:10px;padding:3px 10px;box-shadow:0 0 0 2px var(--gold)}.logo img{height:52px;width:auto;display:block}
 .herologo{display:inline-block;background:#fff;border-radius:22px;padding:12px 20px;margin:0 0 18px;box-shadow:0 0 0 3px var(--gold),0 14px 40px rgba(139,13,24,.55)}.herologo img{width:min(430px,78vw);height:auto;display:block}
@@ -174,52 +174,100 @@ h2{font-size:clamp(28px,5.2vw,46px)}
 
 /*STAGE-CSS-START*/
 #stage{background:radial-gradient(90% 70% at 50% 0%,rgba(139,13,24,.35),transparent 70%),transparent;overflow:hidden}
-.stagebox{position:relative;margin:26px 0 22px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,#2a0709 0%,#150709 55%,#0B0B0B 100%);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(212,160,23,.1),0 20px 60px rgba(0,0,0,.5)}
+.stagebox{position:relative;margin:26px 0 22px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,#1a2352 0%,#131B42 55%,#0A1030 100%);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(212,160,23,.1),0 20px 60px rgba(0,0,0,.5)}
 #stageSvg{display:block;width:100%;height:auto}
 .stagebtn{position:absolute;right:14px;bottom:14px;padding:9px 16px;font-size:13px;cursor:pointer}
 .idea{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.icard{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(21,7,9,.7)}.icard b{display:block;color:var(--gold);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}.icard span{color:var(--mut);font-size:14px}
+.icard{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(19,27,66,.7)}.icard b{display:block;color:var(--gold);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}.icard span{color:var(--mut);font-size:14px}
 @media(max-width:820px){.idea{grid-template-columns:1fr 1fr}}
 /*STAGE-CSS-END*/
 /*CITADEL-CSS-START*/
-#citadel{background:radial-gradient(70% 60% at 85% 10%,rgba(232,60,120,.18),transparent),rgba(11,11,11,.94);border-top:5px solid #e83c78}
+#citadel{background:radial-gradient(70% 60% at 85% 10%,rgba(232,60,120,.18),transparent),rgba(8,13,40,.94);border-top:5px solid #e83c78}
 .sgs{display:flex;gap:10px;margin:14px 0 18px;font-size:30px;color:#e83c78;font-weight:800}
 .sgs span{display:inline-grid;place-items:center;width:46px;height:46px;border:3px solid #e83c78;border-radius:50%}.sgs span:nth-child(2){border-radius:0;border:0;width:0;height:0;border-left:26px solid transparent;border-right:26px solid transparent;border-bottom:44px solid #e83c78}.sgs span:nth-child(3){border-radius:4px}
 .cqr{background:#fff;border-radius:18px;padding:14px;text-align:center;box-shadow:0 0 0 3px var(--gold),0 14px 40px rgba(232,60,120,.35);max-width:300px;margin:0 auto}
 .cqr img{width:100%;height:auto;display:block}.cqr small{display:block;color:#111;font-weight:700;margin-top:6px;font-size:13px}
-.price{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 20px}.price div{border:1px solid var(--gold);border-radius:14px;padding:12px 14px;background:rgba(21,7,9,.7)}.price b{display:block;font-size:24px;color:var(--gold);font-style:italic}.price span{color:var(--mut);font-size:13px}
+.price{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 20px}.price div{border:1px solid var(--gold);border-radius:14px;padding:12px 14px;background:rgba(19,27,66,.7)}.price b{display:block;font-size:24px;color:var(--gold);font-style:italic}.price span{color:var(--mut);font-size:13px}
 .pay{color:var(--mut);font-size:15px;margin:0 0 22px}.pay a{color:var(--gold);text-decoration:underline}.pay b{color:#fff}
 .btn.reg{background:linear-gradient(135deg,#f0c040,var(--gold));color:#0B0B0B;border:1px solid #fff}
 .sopt small{display:block;font-size:12px;color:var(--gold);margin-top:6px;letter-spacing:.06em;text-transform:uppercase}
 @media(max-width:520px){.navbtns .navbook{display:none}}
 /*CITADEL-CSS-END*/
 
+/*RAMADAN-CSS-START*/
+body{overflow-x:clip}body::before{background:url(brand/stars.svg)!important}
+.hero{background:radial-gradient(50% 60% at 82% 12%,rgba(255,196,84,.2),transparent),linear-gradient(180deg,#0a1030 0%,#1b2260 55%,#4a1f4f 100%)}
+.hero::after{content:'';position:absolute;left:0;right:0;bottom:44px;height:190px;background:url(brand/skyline.svg) repeat-x center bottom;pointer-events:none}
+.hero .wrap{padding-bottom:150px}.hero .ticker{position:relative;z-index:2;margin-top:0}
+.sky{position:absolute;inset:0;pointer-events:none}
+.moon{position:absolute;right:30%;top:46px;width:92px;height:92px;border-radius:50%;box-shadow:inset -20px 8px 0 0 #ffe7a6;transform:rotate(18deg);filter:drop-shadow(0 0 22px rgba(255,214,110,.7))}
+.lan{position:absolute;left:var(--x);top:0;width:var(--s);height:calc(var(--l) + var(--s)*1.92);transform-origin:50% 0;animation:sway var(--d) ease-in-out infinite alternate}
+.lan::before{content:'';position:absolute;left:50%;top:0;width:2px;height:calc(var(--l) + 3px);margin-left:-1px;background:linear-gradient(#8f6a17,#e3b341)}
+.lan::after{content:'';position:absolute;left:0;bottom:0;width:100%;height:calc(var(--s)*1.92);background:url(brand/lantern.svg) center/contain no-repeat;filter:drop-shadow(0 0 16px rgba(255,176,56,.75))}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.herologo{padding:8px 14px;border-radius:16px}.herologo img{width:min(230px,50vw)}
+.kareem{font:700 clamp(34px,5vw,54px)/1.3 "Aref Ruqaa",serif;color:#ffd873;text-align:left;text-shadow:0 0 26px rgba(255,190,70,.5)}
+.hh{font-size:clamp(36px,6.2vw,76px);margin-top:4px}
+.fl{color:#ffd873}
+.cd div{background:rgba(8,13,40,.72)}.cd b{font-size:32px;line-height:1.2;font-variant-numeric:tabular-nums}
+.poster{background:radial-gradient(70% 45% at 50% 40%,rgba(255,184,70,.45),transparent),linear-gradient(#0a1030,#3a1b4d);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff}
+.poster img{height:52%;filter:drop-shadow(0 0 24px rgba(255,176,56,.8))}.poster b{font:italic 800 24px/1.1 Montserrat,sans-serif;text-transform:uppercase;color:#ffd873;margin-top:12px}.poster small{margin-top:8px;font-weight:700;font-size:12px}
+#iftar{background:radial-gradient(60% 70% at 85% 20%,rgba(255,184,70,.16),transparent),rgba(10,16,48,.94)}
+.soonp{margin:0;padding:14px 18px;border:1px solid var(--gold);border-radius:14px;background:rgba(212,160,23,.1);color:var(--mut)}.soonp b{color:#ffd873}
+.past{display:grid;grid-template-columns:1fr 1fr;gap:12px}.past figure{margin:0;position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--gold);height:210px}.past figure:last-child{grid-column:1/-1}
+.past img{width:100%;height:100%;object-fit:cover;display:block}.past figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 8px;font-weight:700;font-size:13px;background:linear-gradient(transparent,rgba(8,13,40,.9))}
+#iftar,#citadel,#event,#schools,#aura,#app,#book{padding-top:104px}
+#iftar::before,#citadel::before,#event::before,#schools::before,#aura::before,#app::before,#book::before{content:'';position:absolute;left:0;right:0;top:0;height:64px;background:url(brand/garland.svg) repeat-x center top;pointer-events:none}
+h2::after{width:110px}
+.sopt.soon{border-style:dashed;border-color:var(--gold);cursor:default}.sopt.soon:hover{transform:none}
+footer{background:url(brand/garland.svg) repeat-x center top;padding-top:84px}
+@media(max-width:820px){.moon{right:20px;top:26px;width:64px;height:64px;box-shadow:inset -14px 6px 0 0 #ffe7a6}.hero{padding-top:120px}.lan{--l:14px!important;--s:40px!important}.lan.m{display:none}.lan:nth-of-type(2){--l:34px!important}.hero .wrap{padding-bottom:130px}.cd{gap:8px}.cd div{min-width:0;flex:1;padding:10px 6px}.cd b{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.lan,.fl,.btn.big,.sticky{animation:none}}
+/*RAMADAN-CSS-END*/
 </style>
 </head>
 <body>
 <nav><div class="wrap"><a class="logo" href="#top" aria-label="HoumaHype"><span class="lg"><img src="brand/houmahype-logo.png" alt="HoumaHype"></span></a>
-<div class="links"><a href="#event">Latest event</a><a href="#portfolio">Portfolio</a><a href="#schools">For schools</a><a href="#loop">The Loop</a><a href="#tech">Roadmap</a></div>
+<div class="links"><a href="#iftar">Iftar IV</a><a href="#portfolio">Portfolio</a><a href="#schools">For schools</a><a href="#loop">The Loop</a><a href="#tech">Roadmap</a></div>
 <div class="navbtns"><button class="btn reg" type="button" id="regbtn" aria-haspopup="dialog" style="padding:8px 16px;font-size:14px">Register</button><button class="btn alt" type="button" id="signbtn" aria-haspopup="dialog" style="padding:8px 16px;font-size:14px">Sign in</button><a class="btn navbook" href="#book" style="padding:8px 16px;font-size:14px">Request a quote</a></div></div></nav>
 
-<header class="hero" id="top"><div class="wrap herogrid">
+<header class="hero" id="top"><div class="sky" aria-hidden="true"><i class="moon"></i><span class="lan" style="--x:3%;--l:36px;--s:46px;--d:5.2s"></span><span class="lan" style="--x:45%;--l:64px;--s:62px;--d:6.4s"></span><span class="lan" style="--x:57%;--l:18px;--s:44px;--d:4.8s"></span><span class="lan m" style="--x:88%;--l:88px;--s:76px;--d:7s"></span><span class="lan m" style="--x:96%;--l:24px;--s:46px;--d:5.6s"></span></div><div class="wrap herogrid">
 <div class="heroL">
 <div class="herologo"><img src="brand/houmahype-logo-truck.png" alt="HoumaHype: Edutainment, Kinetic STEM, Talent Pipeline"></div>
-<div class="eyebrow">Barhoumatic Event IV · 4 Dec 2026 · Cairo</div>
-<h1 class="hh">PLAY HARD.<br><span class="tr">THINK</span> <span class="tb">HARDER.</span></h1>
-<p class="lead">Student game days with NFC wristbands, live leaderboards and team battles. Where movement meets mastery.</p>
+<div class="kareem" lang="ar" dir="rtl">رمضان كريم</div>
+<h1 class="hh">Barhoumatic <span class="tb">Iftar IV</span></h1>
+<p class="lead"><b>Friday 26 February 2027.</b> Our fourth Ramadan iftar: one table, one team, one big night together.</p>
+<div class="cd" data-cd role="timer" aria-label="Countdown to Barhoumatic Iftar IV"></div>
 <div class="cta"><button class="btn big reg" type="button" data-reg aria-haspopup="dialog">Register for an event</button><a class="btn alt" href="#book">Request a game day</a><a class="btn alt" href="#portfolio">Watch our events</a></div>
 <div class="stats">
 <div class="stat"><b data-count="7">7</b><span>events since 2023</span></div>
 <div class="stat"><b>Up to 300</b><span>participants per event</span></div>
 <div class="stat"><b>Up to 36</b><span>teams per event</span></div>
-<div class="stat"><b>4 DEC 2026</b><span>latest event</span></div>
+<div class="stat"><b>26 FEB 2027</b><span>Barhoumatic Iftar IV</span></div>
 </div></div>
 <div class="heroR"><div class="vframe" id="vcar">
-<div class="vs2 on" style="background:#000 url(e4cover.jpg) center/cover"><span class="live" style="background:var(--brand);border:1px solid var(--gold)">&#9679; EVENT IV &middot; 4 DEC 2026 &middot; COMPLETED</span></div>
+<div class="vs2 on poster"><span class="live" style="background:var(--brand);border:1px solid var(--gold)">&#9790; NEXT EVENT</span><img src="brand/lantern.svg" alt=""><b>Barhoumatic<br>Iftar IV</b><small>Friday 26 February 2027</small></div>
 <div class="vdots"></div></div></div>
 </div>
-<div class="ticker"><div class="tk"><span>EVENT IV</span><span>4 DECEMBER</span><span>CLUB 7 MAADI</span><span>36 TEAMS</span><span class="rd">RED</span><span>VS</span><span class="bl">BLUE</span><span>HIGH AURA. HIGHER ACHIEVEMENT.</span><span>EVENT IV</span><span>4 DECEMBER</span><span>CLUB 7 MAADI</span><span>36 TEAMS</span><span class="rd">RED</span><span>VS</span><span class="bl">BLUE</span><span>HIGH AURA. HIGHER ACHIEVEMENT.</span></div></div>
+<div class="ticker"><div class="tk"><span>BARHOUMATIC IFTAR IV</span><span>26 FEBRUARY 2027</span><span class="rd">RAMADAN KAREEM</span><span>REGISTRATION OPENS SOON</span><span>HIGH AURA. HIGHER ACHIEVEMENT.</span><span>BARHOUMATIC IFTAR IV</span><span>26 FEBRUARY 2027</span><span class="rd">RAMADAN KAREEM</span><span>REGISTRATION OPENS SOON</span><span>HIGH AURA. HIGHER ACHIEVEMENT.</span><span>BARHOUMATIC IFTAR IV</span><span>26 FEBRUARY 2027</span><span class="rd">RAMADAN KAREEM</span><span>REGISTRATION OPENS SOON</span><span>HIGH AURA. HIGHER ACHIEVEMENT.</span><span>BARHOUMATIC IFTAR IV</span><span>26 FEBRUARY 2027</span><span class="rd">RAMADAN KAREEM</span><span>REGISTRATION OPENS SOON</span><span>HIGH AURA. HIGHER ACHIEVEMENT.</span></div></div>
 </header>
+
+<!--IFTAR-START-->
+<section id="iftar"><div class="wrap split">
+<div>
+<div class="eyebrow">Next event · Ramadan 2027</div>
+<h2>Barhoumatic Iftar&nbsp;IV</h2>
+<p class="sub">We break the fast together on Friday 26 February 2027. It is our fourth Ramadan iftar, after three years on the pitch with you.</p>
+<div class="cd" data-cd role="timer" aria-label="Countdown to Barhoumatic Iftar IV"></div>
+<p class="soonp"><b>Registration opens soon.</b> The venue, time and ticket details will be posted here.</p>
+</div>
+<div class="past">
+<figure><img src="i1cover.jpg" alt="Players on the pitch at Barhoumatic Iftar I" loading="lazy"><figcaption>Iftar I · 2024</figcaption></figure>
+<figure><img src="i2cover.jpg" alt="The crowd at Barhoumatic Iftar II" loading="lazy"><figcaption>Iftar II · 2025</figcaption></figure>
+<figure><img src="i3cover.jpg" alt="Barhoumatic Iftar III at night" loading="lazy"><figcaption>Iftar III · 2026</figcaption></figure>
+</div>
+</div></section>
+<!--IFTAR-END-->
 <!--STAGE-START-->
 <section id="stage"><div class="wrap">
 <div class="eyebrow">Mobile stage</div>
@@ -441,9 +489,9 @@ h2{font-size:clamp(28px,5.2vw,46px)}
 <!--CITADEL-END-->
 
 <section id="event" style="background:var(--panel)"><div class="wrap">
-<div class="eyebrow">Next event</div>
-<h2>Barhoumatic Event 4</h2>
-<p class="sub">4 December 2026 · Club 7, Maadi, Cairo. A team-versus-team game day themed on the Egyptian series El-Le’ba.</p><div class="vs"><div class="tm red">MAZOO<small>RED TEAM</small></div><div class="vsb">VS</div><div class="tm blue">WISOO<small>BLUE TEAM</small></div></div><p class="sub" style="margin-top:-8px">Friday 4 December · 10:00 to 23:59 · Teams of 5 (Red team MaZoo or Blue team WiSoo) · 36 teams, 180 players, 18 stations. Around 300 people with organizers, parents and guests. Completed.</p><p style="margin:0 0 28px"><a class="btn" href="#book">Request a game day</a> <a class="btn alt" href="/barhoumatic/">📶 Barhoumatic login</a></p>
+<div class="eyebrow">Game days</div>
+<h2>How our events run</h2>
+<p class="sub">NFC wristbands, light shows, team battles and a live leaderboard, run by our own crew.</p><p style="margin:0 0 28px"><a class="btn" href="#book">Request a game day</a> <a class="btn alt" href="/barhoumatic/">📶 Barhoumatic login</a></p>
 <div class="grid">
 <div class="card"><h3>NFC wristbands</h3><p>Every player scans in at the start. Organizers tap wristbands at each game to add points, and scores update live.</p></div>
 <div class="card"><h3>8 colour zones</h3><p>400 flashing LED wristbands, split into 8 zones that light up in different colours from one remote controller.</p></div>
@@ -454,9 +502,9 @@ h2{font-size:clamp(28px,5.2vw,46px)}
 
 <section id="portfolio"><div class="wrap">
 <h2>Our event portfolio</h2>
-<p class="sub">Student events since 2023, with up to 300 participants and up to 36 teams. Event IV in December 2026 was the latest.</p>
+<p class="sub">Student events since 2023, with up to 300 participants and up to 36 teams. Next up is Barhoumatic Iftar IV.</p>
 <div class="grid">
-<div class="card" style="border-color:var(--cy)"><div class="tag">4 Dec 2026</div><h3>Barhoumatic Event IV: El-Le’ba (The Game)</h3><p>Club 7, Maadi, Cairo. Team battles inspired by the Egyptian series, with NFC wristbands and a live leaderboard.</p><p style="margin-top:12px"><a class="btn" href="#book" style="padding:8px 16px;font-size:14px">Request a game day</a></p></div>
+<div class="card" style="border-color:var(--cy)"><div class="tag">26 Feb 2027 · Next event</div><h3>Barhoumatic Iftar IV</h3><p>The fourth Ramadan iftar event. Registration opens soon.</p></div>
 <div class="card"><div class="tag">Ramadan 2026</div><h3>Barhoumatic Iftar III</h3><p>The third Ramadan iftar event.</p></div>
 <div class="card"><div class="tag">Dec 2025</div><h3>Barhoumatic Event III: Squid Game</h3><p>A themed edition where the games and stations followed the Squid Game theme.</p></div>
 <div class="card"><div class="tag">Ramadan 2025</div><h3>Barhoumatic Iftar II</h3><p>The second Ramadan iftar event.</p></div>
@@ -559,7 +607,7 @@ return hm+pills+body}
 var PAGES={
 'Barhams':function(){return '<div class="glass"><div class="cap">BARHAMS BALANCE</div><div class="italic" style="font-size:30px;color:var(--or)">2,450 BA</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn2" onclick="tapScan(this)">Top up</button><button class="btn2" onclick="tapScan(this)">Send</button></div></div><div class="glass"><div class="cap">LEDGER</div>'+row('Top-up','+500 BA','plus')+row('Loot unlocked','\u2212500 BA','minus')+row('Math mastery','+800 BA','plus')+row('STEM challenge','+1.2K BA','plus')+'</div>'},
 'Aura Score':aura,
-'Events':function(){var E=[['Barhoumatic Event IV: El-Le\u2019ba (The Game)','4 Dec 2026','Done'],['Barhoumatic Iftar III','Ramadan 2026','Done'],['Barhoumatic Event III: Squid Game','Dec 2025','Done'],['Barhoumatic Iftar II','Ramadan 2025','Done'],['Barhoumatic Event II','Dec 2024','Done'],['Barhoumatic Iftar I','Ramadan 2024','Done'],['Barhoumatic Event I','Dec 2023','Done']],h='<div class="glass"><div class="cap">EVENT PORTFOLIO</div>';E.forEach(function(e){var up=e[2]==='Upcoming';h+='<div class="rk" style="align-items:flex-start"><div style="flex:1"><b style="width:auto;display:block;color:var(--ink)">'+e[0]+'</b><div style="color:var(--mut);font-size:12px">'+e[1]+'</div></div><span style="color:'+(up?'var(--cy)':'var(--mut)')+'">'+e[2]+'</span></div>'});return h+'</div><div class="glass"><div class="cap">COMING TO SCHOOLS</div><div style="font-size:13px;color:var(--mut)">Abu Dhabi, Dubai and Riyadh (planned)</div></div>'},
+'Events':function(){var E=[['Barhoumatic Iftar IV','26 Feb 2027','Upcoming'],['Barhoumatic Iftar III','Ramadan 2026','Done'],['Barhoumatic Event III: Squid Game','Dec 2025','Done'],['Barhoumatic Iftar II','Ramadan 2025','Done'],['Barhoumatic Event II','Dec 2024','Done'],['Barhoumatic Iftar I','Ramadan 2024','Done'],['Barhoumatic Event I','Dec 2023','Done']],h='<div class="glass"><div class="cap">EVENT PORTFOLIO</div>';E.forEach(function(e){var up=e[2]==='Upcoming';h+='<div class="rk" style="align-items:flex-start"><div style="flex:1"><b style="width:auto;display:block;color:var(--ink)">'+e[0]+'</b><div style="color:var(--mut);font-size:12px">'+e[1]+'</div></div><span style="color:'+(up?'var(--cy)':'var(--mut)')+'">'+e[2]+'</span></div>'});return h+'</div><div class="glass"><div class="cap">COMING TO SCHOOLS</div><div style="font-size:13px;color:var(--mut)">Abu Dhabi, Dubai and Riyadh (planned)</div></div>'},
 'Profile':function(){return '<div class="glass"><div class="cap">PROFILE</div>'+row('Level','28','plus')+row('Band','Paired','plus')+row('Badges','12','')+row('Security','Rolling keys on','plus')+'</div>'}};
 function render(){scr.innerHTML=head()+PAGES[cur]();[].forEach.call(tabs.children,function(b){b.className=b.dataset.k===cur?'on':''});paintOrb()}
 function go(k){cur=k;render()}function pickSub(p){sub=p;render()}function pickSk(k){sk=k;render()}
@@ -574,8 +622,8 @@ var c=document.getElementById('cities');
 [['Cairo','Egypt','Events running since 2023'],['Abu Dhabi','UAE','Planned for schools'],['Dubai','UAE','Planned for schools'],['Riyadh','Saudi Arabia','Planned for schools']].forEach(function(x){c.insertAdjacentHTML('beforeend','<div class="card"><div class="tag">'+x[1]+'</div><h3>'+x[0]+'</h3><p>'+x[2]+'</p></div>')});
 
 
-var VIDEOS={e1:'event1.mp4',i1:'',e2:['event2.mp4','v/e2_01.mp4','v/e2_02.mp4','v/e2_03.mp4','v/e2f_01.mp4','v/e2f_02.mp4'],i2:'',e3:['event3.mp4','v/e3_01.mp4','v/e3_02.mp4','v/e3_03.mp4','v/e3_04.mp4','v/e3_05.mp4','v/e3_06.mp4','v/e3_07.mp4','v/e3_08.mp4','v/e3_09.mp4','v/e3_10.mp4','v/e3_11.mp4','v/e3_12.mp4'],i3:'',e4:''};
-var VN={'Barhoumatic Event I':'e1','Barhoumatic Iftar I':'i1','Barhoumatic Event II':'e2','Barhoumatic Iftar II':'i2','Barhoumatic Event III: Squid Game':'e3','Barhoumatic Iftar III':'i3','Barhoumatic Event IV: El-Le\u2019ba (The Game)':'e4'};
+var VIDEOS={e1:'event1.mp4',i1:'',e2:['event2.mp4','v/e2_01.mp4','v/e2_02.mp4','v/e2_03.mp4','v/e2f_01.mp4','v/e2f_02.mp4'],i2:'',e3:['event3.mp4','v/e3_01.mp4','v/e3_02.mp4','v/e3_03.mp4','v/e3_04.mp4','v/e3_05.mp4','v/e3_06.mp4','v/e3_07.mp4','v/e3_08.mp4','v/e3_09.mp4','v/e3_10.mp4','v/e3_11.mp4','v/e3_12.mp4'],i3:''};
+var VN={'Barhoumatic Event I':'e1','Barhoumatic Iftar I':'i1','Barhoumatic Event II':'e2','Barhoumatic Iftar II':'i2','Barhoumatic Event III: Squid Game':'e3','Barhoumatic Iftar III':'i3'};
 function vEmbed(u){var m;
  if((m=u.match(/youtu\.be\/([\w-]{6,})/))||(m=u.match(/youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)([\w-]{6,})/)))return 'https://www.youtube-nocookie.com/embed/'+m[1]+'?autoplay=1&rel=0';
  if((m=u.match(/vimeo\.com\/(?:video\/)?(\d+)/)))return 'https://player.vimeo.com/video/'+m[1]+'?autoplay=1';
@@ -597,19 +645,21 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeV();});
 
 (function(){
 // countdown
-var T=new Date('2026-12-04T16:00:00+02:00').getTime();
-function cd(){var d=T-Date.now(),el=document.getElementById('cd');if(!el)return;if(d<0){el.innerHTML='<div><b>Live!</b><span>EVENT DAY</span></div>';return}
-var v=[[Math.floor(d/864e5),'DAYS'],[Math.floor(d/36e5)%24,'HOURS'],[Math.floor(d/6e4)%60,'MIN'],[Math.floor(d/1e3)%60,'SEC']];
-el.innerHTML=v.map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('')}
+// start of Friday 26 February 2027 in Cairo; put the real start time here once it is set
+var T=new Date('2027-02-26T00:00:00+02:00').getTime(),cds=document.querySelectorAll('[data-cd]');
+function cd(){var d=T-Date.now(),h;
+if(d<=-864e5)h='<div><b>Iftar IV</b><span>THANK YOU FOR COMING</span></div>';else if(d<=0)h='<div><b>Today!</b><span>IFTAR IV</span></div>';
+else h=[[Math.floor(d/864e5),'DAYS'],[Math.floor(d/36e5)%24,'HOURS'],[Math.floor(d/6e4)%60,'MIN'],[Math.floor(d/1e3)%60,'SEC']].map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('');
+[].forEach.call(cds,function(e){e.innerHTML=h})}
 cd();setInterval(cd,1000);
 // floating symbols
-var h=document.querySelector('.hero'),S=['\u03c0','\u2211','\u26a1','\u26bd','\u221a','\u221e','\u0394','\u269b','\ud83c\udfc3','\ud83c\udfc0'];
+var h=document.querySelector('.hero'),S=['\u2726','\u263e','\u2727','\u2605','\u22c6'];
 for(var i=0;i<16;i++){var f=document.createElement('span');f.className='fl';f.textContent=S[i%S.length];f.style.left=(Math.random()*96)+'%';f.style.animationDuration=(12+Math.random()*14)+'s';f.style.animationDelay=(-Math.random()*20)+'s';f.style.fontSize=(20+Math.random()*28)+'px';h.appendChild(f)}
 // banners + filter
-var B={'Barhoumatic Event I':['\ud83c\udfaf','#D4A017,#0a3d62','e'],'Barhoumatic Iftar I':['\ud83c\udf19','#e0334a,#7a3d00','i'],'Barhoumatic Event II':['\u26bd','#D4A017,#14213d','e'],'Barhoumatic Iftar II':['\ud83c\udf19','#e0334a,#5a2d00','i'],'Barhoumatic Event III: Squid Game':['\ud83e\udd91','#e91e63,#3a0a24','e'],'Barhoumatic Iftar III':['\ud83c\udf19','#e0334a,#3d1f00','i'],'Barhoumatic Event IV: El-Le\u2019ba (The Game)':['\ud83c\udfae','#D4A017,#e0334a','e']};
-var COVERS={'Barhoumatic Event III: Squid Game':'e3cover.jpg','Barhoumatic Event II':'e2cover.jpg','Barhoumatic Event I':'e1cover.jpg','Barhoumatic Iftar I':'i1cover.jpg','Barhoumatic Iftar II':'i2cover.jpg','Barhoumatic Iftar III':'i3cover.jpg','Barhoumatic Event IV: El-Le\u2019ba (The Game)':'e4cover.jpg'};
+var B={'Barhoumatic Event I':['\ud83c\udfaf','#D4A017,#0a3d62','e'],'Barhoumatic Iftar I':['\ud83c\udf19','#e0334a,#7a3d00','i'],'Barhoumatic Event II':['\u26bd','#D4A017,#14213d','e'],'Barhoumatic Iftar II':['\ud83c\udf19','#e0334a,#5a2d00','i'],'Barhoumatic Event III: Squid Game':['\ud83e\udd91','#e91e63,#3a0a24','e'],'Barhoumatic Iftar III':['\ud83c\udf19','#e0334a,#3d1f00','i'],'Barhoumatic Iftar IV':['\ud83c\udf19','#D4A017,#131B42','i']};
+var COVERS={'Barhoumatic Event III: Squid Game':'e3cover.jpg','Barhoumatic Event II':'e2cover.jpg','Barhoumatic Event I':'e1cover.jpg','Barhoumatic Iftar I':'i1cover.jpg','Barhoumatic Iftar II':'i2cover.jpg','Barhoumatic Iftar III':'i3cover.jpg'};
 var cs=document.querySelectorAll('#portfolio .card');
-[].forEach.call(cs,function(c){var t=c.querySelector('h3').textContent.trim(),b=B[t];if(!b)return;c.dataset.k=b[2];var d=document.createElement('div');d.className='ban';d.style.background='linear-gradient(135deg,'+b[1]+')';d.textContent=b[0];if(COVERS[t]){d.textContent='';d.style.cssText+=(COVERS[t]==='e4cover.jpg'?';height:0;padding-top:125%;':';height:210px;')+'background:#000 url('+COVERS[t]+') center 30%/cover no-repeat'}c.insertBefore(d,c.firstChild)});
+[].forEach.call(cs,function(c){var t=c.querySelector('h3').textContent.trim(),b=B[t];if(!b)return;c.dataset.k=b[2];var d=document.createElement('div');d.className='ban';d.style.background='linear-gradient(135deg,'+b[1]+')';d.textContent=b[0];if(COVERS[t]){d.textContent='';d.style.cssText+=';height:210px;'+'background:#000 url('+COVERS[t]+') center 30%/cover no-repeat'}c.insertBefore(d,c.firstChild)});
 var g=document.querySelector('#portfolio .grid'),ch=document.createElement('div');ch.className='chips';
 [['all','All'],['e','Main events'],['i','Ramadan iftars']].forEach(function(x,i){var b=document.createElement('button');b.textContent=x[1];if(!i)b.className='on';b.onclick=function(){[].forEach.call(ch.children,function(y){y.className=''});b.className='on';[].forEach.call(cs,function(c){c.style.display=(x[0]==='all'||c.dataset.k===x[0])?'':'none'})};ch.appendChild(b)});
 g.parentNode.insertBefore(ch,g);
@@ -643,12 +693,12 @@ go(0)})();
 document.querySelectorAll('[data-count]').forEach(function(e){var t=+e.dataset.count,n=0,st=setInterval(function(){n+=Math.max(1,Math.ceil(t/20));if(n>=t){n=t;clearInterval(st)}e.textContent=n},60)});
 })();
 </script>
-<div class="smodal" id="sm" role="dialog" aria-modal="true" aria-labelledby="smt" onclick="if(event.target===this)closeS()"><div class="sbox"><button class="sx" type="button" aria-label="Close" onclick="closeS()">&times;</button><h3 id="smt">Sign in</h3><p>Choose how you are joining the event.</p><a class="sopt" href="/barhoumatic/participants/"><b>Participant</b><span>Player ID (e.g. M001) + 6-digit PIN: see your Barhams, team points and your station now / next.</span></a><a class="sopt" href="/barhoumatic/organisers/"><b>Organiser / staff</b><span>Staff ID (A01, G01, T01, O01) + 6-digit PIN: scan bracelets, add points, finish rounds.</span></a><a class="sopt" href="/barhoumatic/"><b>Barhoumatic Event IV</b><span>All Barhoumatic pages: participants, organisers and admin (write bracelets).</span></a></div></div>
+<div class="smodal" id="sm" role="dialog" aria-modal="true" aria-labelledby="smt" onclick="if(event.target===this)closeS()"><div class="sbox"><button class="sx" type="button" aria-label="Close" onclick="closeS()">&times;</button><h3 id="smt">Sign in</h3><p>Choose how you are joining the event.</p><a class="sopt" href="/barhoumatic/participants/"><b>Participant</b><span>Player ID (e.g. M001) + 6-digit PIN: see your Barhams, team points and your station now / next.</span></a><a class="sopt" href="/barhoumatic/organisers/"><b>Organiser / staff</b><span>Staff ID (A01, G01, T01, O01) + 6-digit PIN: scan bracelets, add points, finish rounds.</span></a><a class="sopt" href="/barhoumatic/"><b>All Barhoumatic pages</b><span>Everything in one place: participants, organisers and admin (write bracelets).</span></a></div></div>
 <div class="vmodal" id="vm" onclick="if(event.target===this)closeV()"><div class="vbox"><video id="vv" controls playsinline preload="none" style="display:none;max-height:80vh;max-width:100%;margin:0 auto;border-radius:12px;background:#000"></video><iframe id="vf" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe><div class="vbar"><span style="display:flex;gap:8px;align-items:center"><button class="btn2" id="vp" style="flex:none;padding:8px 14px;display:none" onclick="stepV(-1)">&larr;</button><span id="vn" style="color:var(--mut);font-size:13px"></span><button class="btn2" id="vx" style="flex:none;padding:8px 14px;display:none" onclick="stepV(1)">&rarr;</button></span><a id="vo" target="_blank" rel="noopener">Open in a new tab</a><button class="btn2" style="flex:none;padding:8px 16px" onclick="closeV()">Close</button></div></div></div>
-<div class="smodal" id="rm" role="dialog" aria-modal="true" aria-labelledby="rmt" onclick="if(event.target===this)closeR()"><div class="sbox"><button class="sx" type="button" aria-label="Close" onclick="closeR()">&times;</button><h3 id="rmt">Register</h3><p>Choose the event you want to join.</p><a class="sopt" href="https://script.google.com/macros/s/AKfycbz1V5EumyM8CmFiishA24VTHJ4QehSPjNUCIIAgwEchloXov1Yj54n_Mzk68DDwmbW6yQ/exec" target="_blank" rel="noopener"><b>Squid Game Citadel</b><span>With Citadel International School · Friday 26 March 2027 · Teams of 5 · 1,500 EGP (2,000 EGP with a parent)</span><small>Open the registration page &rarr;</small></a></div></div>
+<div class="smodal" id="rm" role="dialog" aria-modal="true" aria-labelledby="rmt" onclick="if(event.target===this)closeR()"><div class="sbox"><button class="sx" type="button" aria-label="Close" onclick="closeR()">&times;</button><h3 id="rmt">Register</h3><p>Choose the event you want to join.</p><!--IFTAR-REG: when the form is ready, change this div to <a class="sopt" href="FORM_LINK" target="_blank" rel="noopener"> and the small text to "Open the registration page" --><div class="sopt soon"><b>Barhoumatic Iftar IV</b><span>Friday 26 February 2027 · Ramadan iftar</span><small>&#9790; Registration opens soon</small></div><a class="sopt" href="https://script.google.com/macros/s/AKfycbz1V5EumyM8CmFiishA24VTHJ4QehSPjNUCIIAgwEchloXov1Yj54n_Mzk68DDwmbW6yQ/exec" target="_blank" rel="noopener"><b>Squid Game Citadel</b><span>With Citadel International School · Friday 26 March 2027 · Teams of 5 · 1,500 EGP (2,000 EGP with a parent)</span><small>Open the registration page &rarr;</small></a></div></div>
 <script>
 (function(){var m=document.getElementById('rm'),last=null;
-window.openR=function(){last=document.activeElement;m.classList.add('on');var f=m.querySelector('.sopt');if(f)f.focus()};
+window.openR=function(){last=document.activeElement;m.classList.add('on');var f=m.querySelector('a.sopt');if(f)f.focus()};
 window.closeR=function(){m.classList.remove('on');if(location.hash==='#register')history.replaceState(null,'',location.pathname+location.search);if(last&&last.focus)last.focus()};
 document.getElementById('regbtn').addEventListener('click',openR);
 Array.prototype.forEach.call(document.querySelectorAll('[data-reg]'),function(b){b.addEventListener('click',openR)});

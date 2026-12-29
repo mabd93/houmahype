@@ -1,13 +1,14 @@
-:root { --bg:#0d0d12; --card:#17171f; --card2:#1f1f2a; --line:#2c2c38; --text:#f4f4f6; --muted:#9a9aa8;
+:root { --bg:#0a1030; --card:#131b42; --card2:#1c2655; --line:#2f3a70; --text:#f8f3e6; --muted:#b3b3cc; --gold:#e3b341;
   --red:#e5383b; --blue:#3a86ff; --ok:#2ec27e; --warn:#f6a623; --err:#ff5c5c; }
 * { box-sizing:border-box; }
 html,body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-text-size-adjust:100%; }
-main { max-width:520px; margin:0 auto; padding:18px 16px 60px; display:flex; flex-direction:column; gap:14px; }
+body { min-height:100vh; background:url(/brand/garland.svg) repeat-x center top/270px 54px, url(/brand/stars.svg), var(--bg); }
+main { max-width:520px; margin:0 auto; padding:62px 16px 60px; display:flex; flex-direction:column; gap:14px; }
 a { color:inherit; }
 header.top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 header.top a, header.top button { color:var(--muted); font-size:14px; text-decoration:none; background:none; border:0; padding:6px 0; cursor:pointer; }
 h1 { margin:0; font-size:24px; line-height:1.2; }
-h1 span { background:linear-gradient(90deg,var(--red),var(--blue)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+h1 span { background:linear-gradient(90deg,#f7dc8b,var(--gold)); -webkit-background-clip:text; background-clip:text; color:transparent; }
 h2 { margin:0 0 8px; font-size:17px; }
 .sub, .muted { color:var(--muted); font-size:14px; margin:0; }
 .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; }

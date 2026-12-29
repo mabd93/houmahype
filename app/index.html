@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HoumaHype App</title>
-<meta name="theme-color" content="#5B0A0E">
+<meta name="theme-color" content="#0A1030">
 <script src="firebase-config.js"></script>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;1,800;1,900&display=swap">
 <style>
-:root{--bg:#0B0B0B;--panel:#1a0a0d;--line:rgba(212,160,23,.24);--ink:#fff;--mut:#cdb99a;--rd:#e0334a;--bl:#2f7bff;--yl:#D4A017;--gn:#35d07f}
+:root{--bg:#0A1030;--panel:#131B42;--line:rgba(212,160,23,.24);--ink:#fff;--mut:#cdb99a;--rd:#e0334a;--bl:#2f7bff;--yl:#D4A017;--gn:#35d07f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Montserrat,system-ui,sans-serif;min-height:100%}
 body{padding-top:env(safe-area-inset-top);padding-bottom:calc(76px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:radial-gradient(120% 60% at 0% 0%,rgba(var(--g1,255,59,78),.25),transparent 60%),radial-gradient(120% 60% at 100% 10%,rgba(var(--g2,47,123,255),.3),transparent 60%),var(--bg);background-attachment:fixed}
@@ -82,6 +82,7 @@ body{background:radial-gradient(130% 50% at 50% -8%,rgba(139,13,24,.6),transpare
 .card{box-shadow:inset 0 1px 0 rgba(212,160,23,.18)}
 .vs .t b{font-size:22px}.go .b{font-size:24px}.lv .n{font-size:26px}.lv .p{font-size:36px}.login h1{font-size:36px}.cd b{font-size:24px}.row .v,.lb .v{font-size:17px}.lb .r{font-size:17px}
 h1,h2{text-transform:uppercase}
+body::before{content:"";display:block;height:54px;background:url(/brand/garland.svg) repeat-x center top/270px 54px}
 </style></head><body>
 
 <div id="login" class="login hidden">
@@ -173,8 +174,7 @@ function loadFirebase(cb){var cfg=window.HH_FIREBASE;if(!cfg||!navigator.onLine)
 
 /* ============ APP ============ */
 var LEVELS=[['Rookie',0,'255,59,78','47,123,255'],['Rising',150,'255,140,40','47,123,255'],['Player',400,'53,208,127','20,150,170'],['Challenger',800,'0,200,230','130,80,230'],['Contender',1300,'230,60,200','80,70,220'],['Pro',2000,'255,200,40','255,59,78'],['Elite',3000,'200,210,230','47,123,255'],['Champion',4300,'40,220,150','255,200,40'],['Master',6000,'150,90,255','255,80,160'],['Legend',8000,'255,215,60','255,255,255']];
-var EVENT4=new Date('2026-12-04T16:00:00+02:00');
-var FORM='https://docs.google.com/forms/d/e/1FAIpQLSdvco3ygC1QWl_FF5PHsXBNhUnm9QDb0ICy5zIFxjpw72dOHA/viewform';
+var IFTAR4=new Date('2027-02-26T00:00:00+02:00');
 var me=null,tab='barhams',view=document.getElementById('view');
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -295,7 +295,7 @@ function render(){
       h+=roundHistHtml();
     }
     if(tab==='events'){
-      h+='<div class="card hero"><small style="margin:0 0 6px">NEXT EVENT</small><h2 style="margin:0;font-size:30px">BARHOUMATIC EVENT IV</h2><div class="mut" style="color:#fff">El-Le’ba (The Game) &middot; 4 Dec 2026 &middot; Club 7, Maadi</div><div class="cd" id="cd"></div><a class="btn" target="_blank" rel="noopener" href="'+FORM+'">Register for Barhoumatic Event IV</a></div>';
+      h+='<div class="card hero"><small style="margin:0 0 6px">NEXT EVENT</small><h2 style="margin:0;font-size:30px">BARHOUMATIC IFTAR IV</h2><div class="mut" style="color:#fff">Friday 26 February 2027 &middot; Ramadan Kareem</div><div class="cd" id="cd"></div><div class="mut" style="color:#fff;margin-top:10px">Registration opens soon</div></div>';
       h+='<h2>PAST EVENTS</h2><div class="card">'+[['Barhoumatic Iftar III','Ramadan 2026'],['Event III: Squid Game','Dec 2025'],['Barhoumatic Iftar II','Ramadan 2025'],['Barhoumatic Event II','Dec 2024'],['Barhoumatic Iftar I','Ramadan 2024'],['Barhoumatic Event I','Dec 2023']].map(function(e){return'<div class="row"><div class="nm">'+e[0]+'</div><div class="mut">'+e[1]+'</div></div>'}).join('')+'</div>';
       h+='<a class="btn alt" href="/#portfolio">Watch event videos</a>';
     }
@@ -317,7 +317,7 @@ function render(){
     if(tab==='events')tickCd();
   });
 }
-function tickCd(){var el=$('cd');if(!el||tab!=='events')return;var d=Math.max(0,EVENT4-Date.now()),s=Math.floor(d/1000);
+function tickCd(){var el=$('cd');if(!el||tab!=='events')return;var d=Math.max(0,IFTAR4-Date.now()),s=Math.floor(d/1000);
   el.innerHTML=[['DAYS',Math.floor(s/86400)],['HRS',Math.floor(s%86400/3600)],['MIN',Math.floor(s%3600/60)],['SEC',s%60]].map(function(x){return'<div><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join('');setTimeout(tickCd,1000)}
 
 document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){tab=b.dataset.t;render();scrollTo(0,0)}});
