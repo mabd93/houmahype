@@ -25,6 +25,15 @@
         ]
       },
       {
+        "regex": "^/([^.]*)$",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
         "source": "**/*.@(html|js|json)",
         "headers": [
           {
