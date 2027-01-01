@@ -235,6 +235,7 @@ section::before{content:'';position:absolute;left:0;right:0;top:0;height:64px;ba
 .poster img{height:46%}.poster{padding-bottom:40px}
 .lanban{background:url(brand/lantern.svg) center/auto 86% no-repeat,url(brand/garland.svg) repeat-x center top/200px 40px,radial-gradient(circle at 50% 55%,rgba(255,184,70,.5),transparent 60%),linear-gradient(#0a1030,#4a1f4f)!important}
 @media(prefers-reduced-motion:reduce){.tw{animation:none}}
+.cd{margin-bottom:10px}.cdn{margin:0 0 24px;color:#ffd873;font-size:14px;font-weight:600}
 /*RAMADAN-CSS-END*/
 </style>
 </head>
@@ -249,7 +250,8 @@ section::before{content:'';position:absolute;left:0;right:0;top:0;height:64px;ba
 <div class="kareem" lang="ar" dir="rtl">رمضان كريم</div>
 <h1 class="hh">Barhoumatic <span class="tb">Iftar IV</span></h1>
 <p class="lead"><b>Friday 26 February 2027.</b> An iftar together, with football and padel.</p>
-<div class="cd" data-cd role="timer" aria-label="Countdown to Barhoumatic Iftar IV"></div>
+<div class="cd" data-cd role="timer" aria-label="Countdown to Maghrib at Barhoumatic Iftar IV"></div>
+<p class="cdn">Until Maghrib · 5:52 PM, Cairo time</p>
 <div class="cta"><button class="btn big reg" type="button" data-reg aria-haspopup="dialog">Register for an event</button><a class="btn alt" href="#book">Request a game day</a><a class="btn alt" href="#portfolio">Watch our events</a></div>
 <div class="stats">
 <div class="stat"><b data-count="7">7</b><span>events since 2023</span></div>
@@ -276,7 +278,8 @@ section::before{content:'';position:absolute;left:0;right:0;top:0;height:64px;ba
 <div><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#fff"/><path d="M24 16l8 5.800-3 9.400H19l-3-9.400zM24 5v11M42 19l-10 2.800M35.500 39L29 31.200M12.500 39L19 31.200M6 19l10 2.800" fill="#131b42" stroke="#131b42" stroke-width="2.400" stroke-linejoin="round"/></svg><b>Football</b></div>
 <div><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(35 24 24)"><path d="M24 3c9 0 14 6 14 13 0 8-6 12-10 15h-8c-4-3-10-7-10-15C10 9 15 3 24 3z" fill="#e0334a" stroke="#ffd873" stroke-width="2"/><path d="M21.500 31h5v14h-5z" fill="#ffd873"/><g fill="#131b42"><circle cx="18" cy="12" r="1.700"/><circle cx="24" cy="12" r="1.700"/><circle cx="30" cy="12" r="1.700"/><circle cx="18" cy="18" r="1.700"/><circle cx="24" cy="18" r="1.700"/><circle cx="30" cy="18" r="1.700"/><circle cx="24" cy="24" r="1.700"/></g></g><circle cx="40" cy="38" r="5" fill="#d8f05a"/></svg><b>Padel</b></div>
 </div>
-<div class="cd" data-cd role="timer" aria-label="Countdown to Barhoumatic Iftar IV"></div>
+<div class="cd" data-cd role="timer" aria-label="Countdown to Maghrib at Barhoumatic Iftar IV"></div>
+<p class="cdn">Until Maghrib · 5:52 PM, Cairo time</p>
 <p class="soonp"><b>Registration opens soon.</b> The venue, time and ticket details will be posted here.</p>
 </div>
 <div class="past">
@@ -648,10 +651,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeV();});
 
 (function(){
 // countdown
-// start of Friday 26 February 2027 in Cairo; put the real start time here once it is set
-var T=new Date('2027-02-26T00:00:00+02:00').getTime(),cds=document.querySelectorAll('[data-cd]');
+// Maghrib in Cairo on Friday 26 February 2027: 5:52 PM (UTC+2)
+var T=new Date('2027-02-26T17:52:00+02:00').getTime(),cds=document.querySelectorAll('[data-cd]');
 function cd(){var d=T-Date.now(),h;
-if(d<=-864e5)h='<div><b>Iftar IV</b><span>THANK YOU FOR COMING</span></div>';else if(d<=0)h='<div><b>Today!</b><span>IFTAR IV</span></div>';
+if(d<=-216e5)h='<div><b>Iftar IV</b><span>THANK YOU FOR COMING</span></div>';else if(d<=0)h='<div><b>Iftar time!</b><span>RAMADAN KAREEM</span></div>';
 else h=[[Math.floor(d/864e5),'DAYS'],[Math.floor(d/36e5)%24,'HOURS'],[Math.floor(d/6e4)%60,'MIN'],[Math.floor(d/1e3)%60,'SEC']].map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('');
 [].forEach.call(cds,function(e){e.innerHTML=h})}
 cd();setInterval(cd,1000);
