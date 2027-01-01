@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0A1030">
+<meta name="description" content="Register your football or padel team for Barhoumatic Iftar IV, Friday 26 February 2027.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;1,800&display=swap">
+<link rel="icon" type="image/png" href="/brand/favicon.png">
+<title>Register · Barhoumatic Iftar IV</title>
+<style>
+:root{--bg:#0A1030;--panel:#131B42;--line:rgba(212,160,23,.3);--ink:#f6efe6;--mut:#d6c9ab;--gold:#D4A017;--glow:#ffd873;--bad:#ff8f9c}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg) url(/brand/stars.svg);color:var(--ink);font:16px/1.6 Montserrat,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--glow)}
+nav{background:rgba(8,13,40,.94);border-bottom:2px solid var(--gold);padding:8px 18px}
+nav div{max-width:680px;margin:auto;display:flex;justify-content:space-between;align-items:center}
+.lg{display:flex;background:#fff;border-radius:10px;padding:3px 10px}.lg img{height:46px;display:block}
+nav a.home{font-size:14px;font-weight:700;text-decoration:none}
+main{padding:88px max(18px,calc(50% - 322px)) 70px;background:url(/brand/garland.svg) repeat-x center top}
+h1{font:italic 800 clamp(28px,7vw,42px)/1.08 Montserrat,sans-serif;text-transform:uppercase;margin:0 0 8px}
+.date{color:var(--glow);font-weight:700;margin:0 0 22px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 20px;padding:0;border:0}
+.tabs legend,.opts legend{padding:0;font-weight:700;font-size:15px;margin-bottom:6px}
+.pick{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:10px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04);font-weight:600;font-size:15px;cursor:pointer}
+.pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pick:has(:checked){border-color:var(--glow);background:rgba(212,160,23,.24);color:#fff;box-shadow:inset 0 0 0 1px var(--glow)}
+.pick:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}
+.tabs .pick{flex-direction:column;padding:14px 10px}.tabs b{font-size:18px}.tabs small{color:var(--mut);font-weight:400;font-size:13px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 18px;margin:0 0 16px}
+h2{font:italic 800 20px/1.2 Montserrat,sans-serif;text-transform:uppercase;color:var(--glow);margin:0 0 14px}
+.f{margin:0 0 16px}.f:last-child{margin:0}
+label.l{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+.f>input{width:100%;min-height:48px;padding:11px 14px;border-radius:12px;border:1px solid rgba(214,201,171,.5);background:#0b1236;color:#fff;font:inherit}
+.f>input:focus{outline:3px solid var(--gold);outline-offset:1px}
+.opts{border:0;padding:0;min-width:0}.opts>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.e{color:var(--bad);font-size:14px;margin:6px 0 0}.bad>input{border-color:var(--bad)}.bad .pick{border-color:var(--bad)}
+.go{width:100%;min-height:56px;border-radius:14px;border:1px solid #fff;background:linear-gradient(135deg,#f0c040,var(--gold));color:#0B0B0B;font:800 17px Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+.go:disabled{opacity:.6;cursor:wait}.go:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.fail{border:1px solid var(--bad);border-radius:12px;padding:12px 14px;margin:0 0 14px;background:rgba(224,51,74,.16)}
+#done{text-align:center}#done img{height:110px}
+#done .go{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:18px}
+</style>
+</head>
+<body>
+<nav><div><a class="lg" href="/" aria-label="HoumaHype home"><img src="/brand/houmahype-logo.png" alt="HoumaHype"></a><a class="home" href="/#register">&larr; Back to events</a></div></nav>
+<main>
+<h1>Barhoumatic Iftar&nbsp;IV</h1>
+<p class="date">Friday 26 February 2027</p>
+<form id="form" novalidate>
+<fieldset class="tabs"><legend>Choose your sport</legend>
+<label class="pick"><input type="radio" name="sport" value="football"><b>Football</b><small>Team of 5</small></label>
+<label class="pick"><input type="radio" name="sport" value="padel"><b>Padel</b><small>Team of 2</small></label>
+</fieldset>
+<div id="fields"></div>
+<div id="fail" class="fail" role="alert" hidden></div>
+<button class="go" id="go" type="submit">Register the team</button>
+</form>
+<div id="done" class="box" tabindex="-1" hidden><img src="/brand/lantern.svg" alt=""><h2>Your team is registered!</h2><p id="donep"></p><a class="go" href="/">Back to HoumaHype</a></div>
+<noscript><p>Please turn on JavaScript to register here.</p></noscript>
+</main>
+<script>
+(function(){
+/* Answers are sent to the two Google Forms in Mariam's account, which fill the
+   "Football" and "Padel" tabs of one Google Sheet. The numbers are the forms'
+   question ids: if a question is added, deleted or made again there, update them here. */
+var SPORTS={
+ football:{name:'Football',form:'1FAIpQLSfBytL1AMPgp2HQ9W0CN1kXLaXvwGgiSciXpIutMhr5oEleRA',email:1259975823,team:545535802,pay:1210356490,members:[
+  [728005159,251356569,1832883000,320325400],[1065469177,1274270592,104266994,215483534],[1633641336,1060776324,2004799956,725788824],[1562738145,347466355,1812925168,1998222322],[890448898,251836050,1554725525,490904786]]},
+ padel:{name:'Padel',form:'1FAIpQLSdqoS56JJX_j_jQsbPNpZQZgNPOk0i5ON6-pRu5-SvKj0xD4g',email:308060956,team:406160734,pay:82117365,members:[
+  [391109126,320159588,1713532388,644919223],[628591101,497510744,204873708,1009554948]]}
+};
+var PIZZAS=['Vegetarian','Pepperoni','Chicken Ranch','Margherita'],PAY=['Cash','InstaPay'];
+var $=function(i){return document.getElementById(i)},form=$('form'),sport=null,sending=false;
+function text(id,label,type,extra){return '<div class="f"><label class="l" for="q'+id+'">'+label+'</label><input id="q'+id+'" name="n'+id+'" type="'+type+'" maxlength="120" '+(extra||'')+' aria-describedby="e'+id+'"><p class="e" id="e'+id+'" hidden></p></div>'}
+function opts(id,label,list){return '<fieldset class="f opts" aria-describedby="e'+id+'"><legend>'+label+'</legend><div>'+list.map(function(v){return '<label class="pick"><input type="radio" name="n'+id+'" value="'+v+'">'+v+'</label>'}).join('')+'</div><p class="e" id="e'+id+'" hidden></p></fieldset>'}
+function val(id){var e=form.elements['n'+id];return e?String(e.value||'').trim():''}
+function digits(s){return s.replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-0x660}).replace(/[-().\u200e\u200f\u202a-\u202e]/g,'').trim()}
+function draw(k){
+ var old=sport?values():null;sport=SPORTS[k];
+ $('fields').innerHTML='<div class="box"><h2>Your team</h2>'+text(sport.email,'Email','email','autocomplete="email"')+text(sport.team,'Team name','text','autocomplete="off"')+'</div>'+
+ sport.members.map(function(m,i){return '<div class="box"><h2>Member '+(i+1)+'</h2>'+text(m[0],'Name','text','autocomplete="off"')+text(m[1],'Phone number','tel','autocomplete="off" placeholder="01012345678"')+text(m[2],'School','text','autocomplete="off"')+opts(m[3],'Choice of pizza',PIZZAS)+'</div>'}).join('')+
+ '<div class="box"><h2>Payment</h2>'+opts(sport.pay,'Way of payment',PAY)+'</div>';
+ $('fail').hidden=true;
+ if(old)ids().forEach(function(id,i){var v=old[i];if(!v)return;var e=form.elements['n'+id];e.value=v});
+ document.title=sport.name+' registration · Barhoumatic Iftar IV';
+}
+/* Same order for both sports, so switching sport keeps what was typed. */
+function ids(){return [sport.email,sport.team,sport.pay].concat([].concat.apply([],sport.members))}
+function values(){return ids().map(val)}
+function mark(id,msg){var p=$('e'+id),b=p.parentNode;p.textContent=msg||'';p.hidden=!msg;b.classList.toggle('bad',!!msg);
+ var i=$('q'+id);if(i)i.setAttribute('aria-invalid',msg?'true':'false')}
+function check(id){
+ var v=val(id),phone=sport.members.some(function(m){return m[1]===id}),pick=id===sport.pay||sport.members.some(function(m){return m[3]===id}),msg='';
+ if(!v)msg=pick?'Please choose one.':'Please fill this in.';
+ else if(id===sport.email&&!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(v))msg='Please enter a valid email address.';
+ else if(phone&&!/^\+?[0-9][0-9 ]{9,15}$/.test(digits(v)))msg='Please enter a valid phone number, for example 01012345678.';
+ mark(id,msg);return !msg}
+form.addEventListener('change',function(e){
+ if(e.target.name==='sport'){draw(e.target.value);history.replaceState(null,'','?sport='+e.target.value);return}
+ check(+e.target.name.slice(1))});
+form.addEventListener('submit',function(e){
+ e.preventDefault();if(sending)return;
+ var order=[sport.email,sport.team].concat([].concat.apply([],sport.members),[sport.pay]),bad=order.filter(function(id){return !check(id)});
+ if(bad.length){var f=form.elements['n'+bad[0]];if(!f.focus)f=f[0];f.focus({preventScroll:true});$('e'+bad[0]).parentNode.scrollIntoView({block:'center'});return}
+ var body=new URLSearchParams(),phones=sport.members.map(function(m){return m[1]});
+ order.forEach(function(id){body.append('entry.'+id,phones.indexOf(id)<0?val(id):digits(val(id)))});
+ sending=true;$('go').disabled=true;$('go').textContent='Sending...';$('fail').hidden=true;
+ var base='https://docs.google.com/forms/d/e/'+sport.form;
+ fetch(base+'/formResponse',{method:'POST',mode:'no-cors',credentials:'omit',body:body}).then(function(){
+  $('donep').textContent=val(sport.team)+' is in for '+sport.name.toLowerCase()+'. See you on Friday 26 February 2027.';
+  form.hidden=true;$('done').hidden=false;$('done').focus();window.scrollTo(0,0);
+ }).catch(function(){
+  $('fail').innerHTML='We could not send your registration. Check your internet connection and try again, or <a target="_blank" rel="noopener" href="'+base+'/viewform">use the Google Form</a>.';
+  $('fail').hidden=false;
+ }).then(function(){sending=false;$('go').disabled=false;$('go').textContent='Register the team'});
+});
+var k=new URLSearchParams(location.search).get('sport');if(!SPORTS[k])k='football';
+form.querySelector('[value='+k+']').checked=true;draw(k);
+})();
+</script>
+</body></html>
